@@ -1,4 +1,4 @@
-import { activeLaw, pickLaw } from "@/lib/laws/registry";
+import { activeLaw, pickSessionLaw } from "@/lib/laws/registry";
 import { deriveRng, newSeed } from "@/lib/rng";
 import type { ActiveLaw, Setup, WorldId } from "@/lib/sim/types";
 import { getWorld } from "@/lib/sim/worlds";
@@ -17,7 +17,7 @@ export function sessionLaw(session: Pick<Session, "lawId" | "lawParams">): Activ
 
 export function createSession(worldId: WorldId, opts: { seed?: number; now?: number } = {}): Session {
   const seed = opts.seed ?? newSeed();
-  const { lawId, params } = pickLaw(worldId, deriveRng(seed, "law"));
+  const { lawId, params } = pickSessionLaw(worldId, deriveRng(seed, "law"), deriveRng(seed, "control"));
   return {
     version: 1,
     seed,

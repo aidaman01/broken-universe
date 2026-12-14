@@ -13,7 +13,7 @@ function gravityAt(active: ActiveLaw, setup: Setup, t: number, y: number, v: num
 export const dropTower: World = {
   id: "drop-tower",
   name: "Drop Tower",
-  briefing: "Welcome to Planet Kepler-7. Something about falling is different here. Find out what.",
+  briefing: "Welcome to Planet Kepler-7. Something about falling is probably different here. Find out what, or show that nothing is.",
   controls: ["mass", "height", "colour", "size"],
   outputs: ["fallTime", "impactSpeed"],
   primaryOutput: "fallTime",

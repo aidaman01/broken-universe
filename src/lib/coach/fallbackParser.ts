@@ -71,6 +71,16 @@ const NONE_PATTERNS = [
   /\bsame (?:time|period|speed)\b/,
 ];
 
+/** Claims that nothing is broken: the control-world conclusion. Checked only when no control is named. */
+const NORMAL_PATTERNS = [
+  /\bnothing(?: is| was|'s)? (?:broken|different|changed|wrong|unusual|weird)\b/,
+  /\bnothing (?:has )?changed\b/,
+  /\bnormal physics\b/,
+  /\b(?:physics|everything|it) (?:is|works|behaves|seems|looks) (?:normal|normally|the same as on earth|like on earth)\b/,
+  /\bsame as (?:on )?earth\b/,
+  /\bno (?:law|laws) (?:is|are|was|were) (?:broken|changed)\b/,
+];
+
 // Direction words for the outcome. For time outputs "faster" means a smaller value.
 const FASTER = /\b(faster|quicker|quickly|sooner|speeds? up|less time|shorter time)\b/;
 const SLOWER = /\b(slower|slowly|later|takes? longer|longer time|more time|slows? down)\b/;
@@ -138,6 +148,16 @@ export function fallbackParse(rawText: string, world: World): ParsedHypothesis {
   const text = rawText.toLowerCase().replace(/[’]/g, "'").replace(/\s+/g, " ").trim();
   const variable = findVariable(text, world);
   const outcome = pickOutcome(text, world);
+
+  if (!variable && NORMAL_PATTERNS.some((p) => p.test(text))) {
+    return {
+      variable: null,
+      outcome: world.primaryOutput,
+      relation: "none",
+      testable: true,
+      reason: "It says this world follows normal physics, which you can test by checking whether any control changes the result in a surprising way.",
+    };
+  }
 
   if (!variable) {
     return {

@@ -55,6 +55,9 @@ The hidden law is only used by the in-browser simulation and the final-test gene
 | Drop Tower | fall time | D1 gravity weakens with height · D2 heavier balls feel stronger gravity · D3 one colour feels stronger gravity |
 | Pendulum | period | P1 heavier pendulums swing faster · P2 period grows in proportion to length, not its square root · P3 bigger swings are faster |
 | Ramp | slide time (2 m) | R1 one colour has almost no friction · R2 friction grows with speed · R3 heavier blocks have more friction |
+| Any | | C0 the control world: nothing is broken. About 1 session in 10, in any world, on its own random stream |
+
+C0 ("Is anything broken?") tests over-claiming. Its final test uses three varied setups, and normal-physics predictions pass it; for every other law they fail. The lab briefing says something is *probably* different, so concluding "nothing is broken" is a fair answer.
 
 Each law has *decoy* controls that make less than 1% difference, and a test checks this for every law across 50 seeds. The simulation is a fixed-step RK4 integrator (dt = 1/240 s) with interpolated events, and measurements carry 1% Gaussian noise.
 

@@ -64,7 +64,7 @@ export const ParsedHypothesisSchema = z.object({
 /** Grading the student's statement happens only after the final test is submitted. */
 export const GradeInputSchema = z
   .object({
-    lawId: z.enum(["D1", "D2", "D3", "P1", "P2", "P3", "R1", "R2", "R3"]),
+    lawId: z.enum(["D1", "D2", "D3", "P1", "P2", "P3", "R1", "R2", "R3", "C0"]),
     statement: z.string().trim().min(1).max(500),
   })
   .strict();

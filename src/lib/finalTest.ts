@@ -57,6 +57,8 @@ function setupDistance(world: World, active: NonNullable<ActiveLaw>, a: Setup, b
 /**
  * Generate 3 setups: at least 2 separated by 25% or more, none identical to a logged run, all valid.
  * For categorical laws, at least one uses the special category and one uses another.
+ * For the control world C0 nothing can separate from normal physics, so the 3 setups are simply
+ * valid, unseen and as different from each other as possible; normal-physics predictions pass.
  */
 export function generateFinalTest(world: World, active: ActiveLaw, seed: number, logged: Setup[]): Setup[] {
   if (!active) throw new Error("The final test needs a hidden law");
@@ -64,7 +66,8 @@ export function generateFinalTest(world: World, active: ActiveLaw, seed: number,
   const law = active.law;
   const specialKey = law.specialParam;
   const special = specialKey ? active.params[specialKey] : undefined;
-  const isSpecial = (s: Setup) => special !== undefined && s[law.relevantControl] === special;
+  const control = law.relevantControl === null;
+  const isSpecial = (s: Setup) => special !== undefined && law.relevantControl !== null && s[law.relevantControl] === special;
 
   const pool: Candidate[] = [];
   for (let round = 0; round < MAX_ROUNDS; round++) {
@@ -77,6 +80,7 @@ export function generateFinalTest(world: World, active: ActiveLaw, seed: number,
       if (hidden === null || normal === null || hidden <= 0) continue;
       pool.push({ setup, hidden, normal, separation: Math.abs(normal - hidden) / hidden });
     }
+    if (control && pool.length >= 3) break;
     const separated = pool.filter((c) => c.separation >= MIN_SEPARATION);
     const enough = separated.length >= 2 && (special === undefined || (separated.some(isSpecialC) && pool.some((c) => !isSpecialC(c))));
     if (enough) break;
@@ -84,9 +88,6 @@ export function generateFinalTest(world: World, active: ActiveLaw, seed: number,
   function isSpecialC(c: Candidate) {
     return isSpecial(c.setup);
   }
-
-  const separated = pool.filter((c) => c.separation >= MIN_SEPARATION).sort((a, b) => b.separation - a.separation);
-  if (separated.length < 2) throw new Error(`Could not find separated setups for ${law.id}`);
 
   const dist = (a: Candidate, b: Candidate) => setupDistance(world, active, a.setup, b.setup);
   const furthestFrom = (options: Candidate[], chosen: Candidate[]) =>
@@ -96,10 +97,19 @@ export function generateFinalTest(world: World, active: ActiveLaw, seed: number,
     }, undefined);
 
   const chosen: Candidate[] = [];
-  // 1st: the most separated setup (the special category first, for categorical laws).
-  chosen.push(special !== undefined ? (separated.find(isSpecialC) ?? separated[0]!) : separated[0]!);
-  // 2nd: a separated setup as different as possible from the 1st, so the test is not two near-copies.
-  chosen.push(furthestFrom(separated.filter((c) => c !== chosen[0]), chosen)!);
+  if (control) {
+    // C0: the first candidate, then the most different setup from it.
+    if (pool.length < 3) throw new Error("Not enough candidate setups");
+    chosen.push(pool[0]!);
+    chosen.push(furthestFrom(pool.slice(1), chosen)!);
+  } else {
+    const separated = pool.filter((c) => c.separation >= MIN_SEPARATION).sort((a, b) => b.separation - a.separation);
+    if (separated.length < 2) throw new Error(`Could not find separated setups for ${law.id}`);
+    // 1st: the most separated setup (the special category first, for categorical laws).
+    chosen.push(special !== undefined ? (separated.find(isSpecialC) ?? separated[0]!) : separated[0]!);
+    // 2nd: a separated setup as different as possible from the 1st, so the test is not two near-copies.
+    chosen.push(furthestFrom(separated.filter((c) => c !== chosen[0]), chosen)!);
+  }
   // 3rd: for categorical laws a non-special category must appear; otherwise anything. Most different again.
   const rest = pool.filter((c) => !chosen.includes(c));
   const needsOther = special !== undefined && chosen.every(isSpecialC);

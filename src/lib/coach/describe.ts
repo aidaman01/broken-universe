@@ -5,6 +5,7 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** Plain reading of a parsed claim: "as mass increases, fall time decreases". */
 export function describeClaim(p: ParsedHypothesis): string {
+  if (!p.variable && p.relation === "none") return "nothing here is different from normal physics";
   if (!p.variable || p.relation === "unclear") return "I couldn't tell which control you mean or what you expect to happen.";
   const variable = CONTROLS[p.variable].label.toLowerCase();
   const outcome = p.outcome ? OUTPUTS[p.outcome].label.toLowerCase() : "the result";
@@ -22,5 +23,6 @@ export function describeClaim(p: ParsedHypothesis): string {
 
 export function claimReading(p: ParsedHypothesis): string {
   const body = describeClaim(p);
-  return p.variable && p.relation !== "unclear" ? `You're saying: ${body}.` : cap(body);
+  const readable = (p.variable && p.relation !== "unclear") || (!p.variable && p.relation === "none");
+  return readable ? `You're saying: ${body}.` : cap(body);
 }

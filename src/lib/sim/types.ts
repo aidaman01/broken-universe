@@ -49,15 +49,17 @@ export type LawContext = {
   params: LawParams;
 };
 
-export type LawId = "D1" | "D2" | "D3" | "P1" | "P2" | "P3" | "R1" | "R2" | "R3";
+export type LawId = "D1" | "D2" | "D3" | "P1" | "P2" | "P3" | "R1" | "R2" | "R3" | "C0";
 export type LawParams = Record<string, number | string>;
 
 export interface Law {
   id: LawId;
-  worldId: WorldId;
+  /** "any" for the control world C0, which can appear in every world. */
+  worldId: WorldId | "any";
   /** One-line description for developers and tests. Never shown before the final test. */
   summary: string;
-  relevantControl: ControlId;
+  /** The control the law bends. null for C0, where nothing is bent. */
+  relevantControl: ControlId | null;
   /** Controls with no effect under both normal physics and this law. */
   decoys: readonly ControlId[];
   /** For categorical laws: the parameter key holding the special category (e.g. "colour"). */
@@ -69,6 +71,9 @@ export interface Law {
   /** Ramp: coefficient of friction. */
   friction?(ctx: LawContext): number;
 }
+
+/** One of the nine broken laws: it belongs to one world and bends one control. */
+export type BrokenLaw = Law & { worldId: WorldId; relevantControl: ControlId };
 
 /** A law with its sampled constants. null means normal physics. */
 export type ActiveLaw = { law: Law; params: LawParams } | null;
