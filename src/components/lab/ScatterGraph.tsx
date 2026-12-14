@@ -159,7 +159,7 @@ export function ScatterGraph({
         )}
         {points.length > 0 && (
           <figcaption className="mt-1 text-xs text-muted">
-            {points.length} {points.length === 1 ? "point" : "points"}. Hollow points are example runs.
+            {points.length} {points.length === 1 ? "point" : "points"}.{points.some((p) => p.run.example) ? " Hollow points are example runs." : ""}
           </figcaption>
         )}
       </figure>
