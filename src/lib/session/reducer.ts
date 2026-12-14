@@ -3,15 +3,32 @@ import { selectNudge } from "@/lib/coach/select";
 import { templateNudge } from "@/lib/coach/templates";
 import type { Setup } from "@/lib/sim/types";
 import { getWorld } from "@/lib/sim/worlds";
-import { simulateRun } from "./create";
-import type { Hypothesis, Nudge, ParsedHypothesis, Session } from "./types";
+import { generateFinalTest, scoreFinalTest } from "@/lib/finalTest";
+import { sessionLaw, simulateRun } from "./create";
+import type { Hypothesis, Nudge, ParsedHypothesis, Session, StatementGrade } from "./types";
 
 export type SessionAction =
   | { type: "run"; setup: Setup; timestamp: number }
   | { type: "submitHypothesis"; text: string; parsed: ParsedHypothesis; source: Hypothesis["source"] }
   | { type: "dismissNudge" }
   /** The AI worded the active nudge; replaces the template text if it is still the active nudge. */
-  | { type: "nudgeWorded"; seq: number; text: string };
+  | { type: "nudgeWorded"; seq: number; text: string }
+  | { type: "startFinalTest" }
+  | { type: "submitFinalTest"; predictions: (number | null)[]; statement: string }
+  | { type: "setGrade"; grade: StatementGrade };
+
+/** Runs needed before the final test (example runs don't count): 5, or 3 in judge mode. */
+export function runsNeeded(state: Session): number {
+  return state.mode === "judge" ? 3 : 5;
+}
+
+export function studentRunCount(state: Session): number {
+  return state.runs.filter((r) => !r.example).length;
+}
+
+export function canStartFinalTest(state: Session): boolean {
+  return state.phase === "experiment" && studentRunCount(state) >= runsNeeded(state) && state.hypotheses.length > 0;
+}
 
 export function activeHypothesis(state: Session): Hypothesis | null {
   return state.hypotheses.at(-1) ?? null;
@@ -60,5 +77,24 @@ export function sessionReducer(state: Session, action: SessionAction): Session {
       const worded: Nudge = { ...active, text: action.text, source: "ai" };
       return { ...state, activeNudge: worded, nudges: state.nudges.map((n) => (n.seq === action.seq ? worded : n)) };
     }
+    case "startFinalTest": {
+      if (!canStartFinalTest(state)) return state;
+      const world = getWorld(state.worldId);
+      const setups = generateFinalTest(world, sessionLaw(state), state.seed, state.runs.map((r) => r.setup));
+      // The coach is silent during the final test.
+      return { ...state, phase: "finalTest", activeNudge: null, finalTest: { setups } };
+    }
+    case "submitFinalTest": {
+      if (state.phase !== "finalTest" || !state.finalTest) return state;
+      const world = getWorld(state.worldId);
+      const { items, correct, passed } = scoreFinalTest(world, sessionLaw(state), state.finalTest.setups, action.predictions);
+      return {
+        ...state,
+        phase: "report",
+        finalTest: { ...state.finalTest, items, correct, passed, statement: action.statement.trim() },
+      };
+    }
+    case "setGrade":
+      return state.phase === "report" ? { ...state, statementGrade: action.grade } : state;
   }
 }
