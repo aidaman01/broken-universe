@@ -10,7 +10,7 @@ export function LogTable({ world, runs, highlight }: { world: World; runs: Run[]
   const rows = [...runs].reverse();
   return (
     <div className="-mx-5 overflow-x-auto px-5 sm:mx-0 sm:px-0">
-      <table className="w-full min-w-[32rem] border-collapse text-sm">
+      <table className="w-full border-collapse text-sm">
         <caption className="sr-only">Run log, newest first</caption>
         <thead>
           <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted">

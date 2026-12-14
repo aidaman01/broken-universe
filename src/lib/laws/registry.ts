@@ -55,7 +55,29 @@ export const D3: Law = {
   gravity: ({ setup, params }) => (setup.colour === str(params, "colour") ? G0 * num(params, "k") : G0),
 };
 
-export const LAWS: readonly Law[] = [D1, D2, D3];
+export const P1: Law = {
+  id: "P1",
+  worldId: "pendulum",
+  summary: "Heavier pendulums feel stronger gravity: g_eff = g0 · m^p",
+  relevantControl: "mass",
+  decoys: ["colour"],
+  sampleParams: (rng: Rng) => ({ p: rng.uniform(0.4, 0.6) }),
+  revealText: (p) => `Heavier pendulums swing faster: g = 9.8 × mass^${fmt(num(p, "p"), 2)}.`,
+  gravity: ({ setup, params }) => G0 * Math.pow(setup.mass, num(params, "p")),
+};
+
+export const P2: Law = {
+  id: "P2",
+  worldId: "pendulum",
+  summary: "Period grows in proportion to length: g_eff = g0 · (1 m / L)",
+  relevantControl: "length",
+  decoys: ["mass", "colour"],
+  sampleParams: () => ({}),
+  revealText: () => "The period grows in proportion to length, not its square root.",
+  gravity: ({ setup }) => G0 / setup.length,
+};
+
+export const LAWS: readonly Law[] = [D1, D2, D3, P1, P2];
 
 export function getLaw(id: LawId): Law {
   const law = LAWS.find((l) => l.id === id);

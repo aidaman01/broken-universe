@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LAWS, D1, D2, D3, activeLaw, lawsForWorld, pickLaw } from "@/lib/laws/registry";
+import { LAWS, D1, D2, D3, P1, P2, activeLaw, lawsForWorld, pickLaw } from "@/lib/laws/registry";
 import { createRng, deriveRng } from "@/lib/rng";
 import { CONTROLS, DEFAULT_SETUP, isNumericControl } from "@/lib/sim/controls";
 import { primaryValue, separation } from "@/lib/sim/evaluate";
@@ -16,10 +16,11 @@ function valuesFor(id: ControlId): (number | string)[] {
   return [def.min, (def.min + mid) / 2, mid, (mid + def.max) / 2, def.max];
 }
 
+/** Grid over the controls that can matter. Decoys stay at defaults: the decoy test proves they do nothing. */
 function gridSetups(law: Law): Setup[] {
   const world = getWorld(law.worldId);
   let setups: Setup[] = [DEFAULT_SETUP];
-  for (const id of world.controls) {
+  for (const id of world.controls.filter((c) => !law.decoys.includes(c))) {
     setups = setups.flatMap((s) => valuesFor(id).map((v) => ({ ...s, [id]: v }) as Setup));
   }
   return setups;
@@ -38,8 +39,9 @@ function randomSetup(law: Law, seed: number): Setup {
 }
 
 describe("law registry", () => {
-  it("has D1–D3 for Drop Tower", () => {
+  it("has D1–D3 for Drop Tower and P1–P2 for Pendulum", () => {
     expect(lawsForWorld("drop-tower").map((l) => l.id)).toEqual(["D1", "D2", "D3"]);
+    expect(lawsForWorld("pendulum").map((l) => l.id)).toEqual(["P1", "P2"]);
   });
 
   it("samples constants in the specified ranges", () => {
@@ -67,6 +69,8 @@ describe("law registry", () => {
     expect(D1.revealText({ L: 20 })).toBe("Gravity gets weaker the higher you go: g = 9.8 / (1 + height / 20 m).");
     expect(D2.revealText({ p: 0.5 })).toBe("Heavier balls feel stronger gravity: g = 9.8 × mass^0.5.");
     expect(D3.revealText({ colour: "blue", k: 2.04 })).toBe("Blue balls feel 2× stronger gravity.");
+    expect(P1.revealText({ p: 0.456 })).toBe("Heavier pendulums swing faster: g = 9.8 × mass^0.46.");
+    expect(P2.revealText({})).toBe("The period grows in proportion to length, not its square root.");
   });
 
   it("never lists the relevant control as a decoy", () => {
@@ -108,10 +112,17 @@ describe.each(LAWS.map((l) => [l.id, l] as const))("law %s across 50 seeds", (_i
 
   it("at least 2 setups separate normal physics from the hidden law by 25% or more", () => {
     const grid = gridSetups(law);
-    for (const seed of SEEDS) {
+    const normals = grid.map((s) => primaryValue(world, s, null));
+    // Laws without random constants are the same for every seed, so one seed is enough.
+    const seeds = Object.keys(law.sampleParams(createRng(0))).length === 0 ? SEEDS.slice(0, 1) : SEEDS;
+    for (const seed of seeds) {
       const params = law.sampleParams(deriveRng(seed, "law"));
       const active = activeLaw(law.id, params);
-      const separated = grid.filter((s) => (separation(world, s, active) ?? 0) >= 0.25);
+      const separated = grid.filter((s, i) => {
+        const hidden = primaryValue(world, s, active);
+        const normal = normals[i];
+        return hidden !== null && normal !== null && normal !== undefined && Math.abs(normal - hidden) / hidden >= 0.25;
+      });
       // Distinct in the relevant control or in a non-decoy control, so they are genuinely different setups.
       const distinct = new Set(
         separated.map((s) => world.controls.filter((c) => !law.decoys.includes(c)).map((c) => s[c]).join("|")),
@@ -130,6 +141,8 @@ describe("weakest constants still separate by 25% or more", () => {
     [D1, { L: 30 }, [{ height: 50 }, { height: 40 }]],
     [D2, { p: 0.4 }, [{ mass: 5, height: 10 }, { mass: 5, height: 40 }]],
     [D3, { colour: "green", k: 1.8 }, [{ colour: "green", height: 10 }, { colour: "green", height: 40 }]],
+    [P1, { p: 0.4 }, [{ mass: 5, length: 1 }, { mass: 5, length: 2.5 }]],
+    [P2, {}, [{ length: 0.2 }, { length: 3 }]],
   ];
   it.each(cases.map((c) => [c[0].id, ...c] as const))("%s", (_id, law, params, setups) => {
     const world = getWorld(law.worldId);
