@@ -1,0 +1,657 @@
+/*
+ * Visual effects (src/fx). Rules on the app's own elements only apply while
+ * <html data-fx="..."> is set, which FxLayer does only while an effect is running.
+ */
+
+/*
+ * Coral: the second colour of the effects. --fx-coral is for text and passes WCAG AA (4.5:1) on every
+ * page and card background in both themes; --fx-coral-glow is brighter, for light, glows and shapes.
+ */
+:root {
+  --fx-coral: #bf3d1d;
+  --fx-coral-glow: #ff7a59;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fx-coral: #ff8a6b;
+    --fx-coral-glow: #ff7f5c;
+  }
+}
+
+/* ---------- Springy letters (headings) ---------- */
+
+.fx-letters {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.fx-letters > span {
+  position: absolute;
+  display: block;
+  white-space: pre;
+  letter-spacing: 0;
+  transform-origin: 50% 65%;
+  will-change: transform;
+  user-select: none;
+  transition: color 0.5s ease;
+}
+
+/* Coral words in headings. */
+.fx-letters > span.fx-coral {
+  color: var(--fx-coral);
+}
+
+/* The letter that breaks the rule turns coral and glows once someone pulls it. */
+.fx-letters > span.fx-found {
+  color: var(--fx-coral);
+  text-shadow:
+    0 0 0.3em color-mix(in srgb, var(--fx-coral-glow) 75%, transparent),
+    0 0 0.8em color-mix(in srgb, var(--fx-coral-glow) 40%, transparent);
+}
+
+/* ---------- Coral text accents (only while <html data-fx~="coral">) ---------- */
+
+/* Small labels ("Briefing", "Focus next lesson", "Final test", tour steps) and page labels
+   ("Planet Kepler-7 · Drop Tower", "Teacher view", "Inquiry report · …"). */
+html[data-fx~="coral"] main p.uppercase.text-accent,
+html[data-fx~="coral"] main p.text-sm.font-medium.text-accent,
+/* Home: "Or pick a world" and the cards' "Start a mystery →". */
+html[data-fx~="coral"] .starfield a[href="#worlds"],
+html[data-fx~="coral"] #worlds li > a > span.text-accent {
+  color: var(--fx-coral);
+}
+
+/* The dot in the hero's "One law of physics is broken" badge. */
+html[data-fx~="coral"] .starfield p > span.bg-accent {
+  background: var(--fx-coral-glow);
+  box-shadow: 0 0 8px var(--fx-coral-glow);
+}
+
+/* World cards: a coral edge on hover. */
+html[data-fx~="coral"] #worlds li > a:hover {
+  border-color: color-mix(in srgb, var(--fx-coral-glow) 70%, var(--border));
+}
+
+.fx-found-note {
+  position: absolute;
+  translate: -50% 0;
+  padding: 6px 12px;
+  border: 1px solid var(--fx-coral-glow);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1.4;
+  white-space: nowrap;
+  box-shadow: 0 6px 24px -8px color-mix(in srgb, var(--fx-coral-glow) 55%, transparent);
+  opacity: 0;
+  transition:
+    opacity 0.35s ease,
+    translate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.fx-found-note--on {
+  opacity: 1;
+  translate: -50% 6px;
+}
+
+/* ---------- Cursor probe ---------- */
+
+.fx-probe {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 70;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.fx-probe--on {
+  opacity: 1;
+}
+
+.fx-probe-ring,
+.fx-probe-dot,
+.fx-probe-trail {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+}
+
+.fx-probe-ring {
+  border: 1.5px solid var(--fx-coral-glow);
+  border-radius: 999px;
+  opacity: 0.55;
+  transition:
+    opacity 0.2s ease,
+    border-radius 0.2s ease;
+}
+
+.fx-probe--wrap .fx-probe-ring {
+  opacity: 0.9;
+}
+
+.fx-probe-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--fx-coral-glow);
+  transition: opacity 0.2s ease;
+}
+
+.fx-probe--wrap .fx-probe-dot {
+  opacity: 0;
+}
+
+.fx-probe-trail {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--fx-coral-glow);
+  opacity: 0;
+}
+
+/* ---------- Logo (a 3D planet drawn on a canvas, see planet.ts) ---------- */
+
+/* Small logo (header): a soft glow around it. */
+.fx-logo-mini {
+  display: block;
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--accent) 45%, transparent));
+}
+
+/* Large logo (home hero) */
+
+html[data-fx~="hero-logo"] .starfield {
+  --fx-logo-w: clamp(320px, 46vw, 620px);
+  /* How far the logo leans past the content's right edge: into the page margin when there is one,
+     and a little past the screen edge otherwise (only its faint outer halo is cut off there). */
+  --fx-logo-lean: min(var(--fx-logo-w) * 0.22, max(0px, (100vw - 64rem) / 2 - 20px) + var(--fx-logo-w) * 0.05);
+}
+
+@media (min-width: 768px) {
+  /* Make room for the logo: tall enough to hold it, and the text stops short of it on the right. */
+  html[data-fx~="hero-logo"] .starfield {
+    min-height: calc(var(--fx-logo-w) + 80px);
+  }
+  html[data-fx~="hero-logo"] .starfield h1,
+  html[data-fx~="hero-logo"] .starfield h1 + p {
+    max-width: calc(100% - var(--fx-logo-w) * 0.95 - 28px + var(--fx-logo-lean));
+  }
+}
+
+.fx-hero-logo {
+  position: absolute;
+  top: 50%;
+  right: calc(max(20px, (100% - 64rem) / 2 + 20px) - var(--fx-logo-lean, 0px));
+  width: var(--fx-logo-w, 420px);
+  aspect-ratio: 1;
+  translate: 0 -50%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.fx-hero-logo canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+}
+
+/* Narrow screens: no room beside the title, so the planet sits centred above it. */
+@media (max-width: 767.98px) {
+  html[data-fx~="hero-logo"] .starfield {
+    --fx-logo-w: clamp(260px, 86vw, 540px);
+  }
+  html[data-fx~="hero-logo"] .starfield > div:not(.fx-hero-logo) {
+    padding-top: calc(var(--fx-logo-w) + 20px);
+  }
+  .fx-hero-logo {
+    top: 12px;
+    right: auto;
+    left: 50%;
+    translate: -50% 0;
+  }
+}
+
+/* ---------- Home: hero sky ---------- */
+
+html[data-fx~="home"] .starfield {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+/* The live night sky (stars.ts) replaces the page's grid of dots. */
+html[data-fx~="stars"] .starfield {
+  background-image: none;
+}
+
+.fx-sky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* A soft glow under the cursor. */
+html[data-fx~="home"] .starfield::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(520px circle at var(--fx-gx, 50%) var(--fx-gy, 40%), color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%);
+  opacity: var(--fx-glow, 0);
+  transition: opacity 0.45s ease;
+}
+
+/* ---------- Home: world cards ---------- */
+
+html[data-fx~="home"] #worlds li > a {
+  position: relative;
+  overflow: hidden;
+  will-change: transform;
+}
+
+html[data-fx~="home"] #worlds li > a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: radial-gradient(260px circle at var(--fx-mx, 50%) var(--fx-my, 50%), color-mix(in srgb, var(--accent) 12%, transparent), transparent 65%);
+  opacity: var(--fx-shine, 0);
+  transition: opacity 0.3s ease;
+}
+
+/* ---------- Scroll reveal (all pages) ---------- */
+
+html[data-fx] [data-fx-reveal] {
+  transition:
+    opacity 0.7s ease var(--fx-delay, 0ms),
+    translate 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) var(--fx-delay, 0ms);
+}
+
+html[data-fx] [data-fx-reveal="out"] {
+  opacity: 0;
+  translate: 0 32px;
+}
+
+/* ---------- Home: "How it works" ---------- */
+
+html[data-fx~="steps"] section[aria-labelledby="how-heading"] li {
+  position: relative;
+  transition:
+    opacity 0.7s ease var(--fx-delay, 0ms),
+    translate 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) var(--fx-delay, 0ms),
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+html[data-fx~="steps"] section[aria-labelledby="how-heading"] li:hover {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+  box-shadow: 0 14px 34px -18px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+
+/* The step numbers light up one after another: 1, then 2, then 3. */
+html[data-fx~="steps"] section[aria-labelledby="how-heading"] li > span:first-child {
+  animation: fx-badge 4.5s ease-in-out infinite;
+  animation-delay: calc(var(--fx-step, 0) * 1.5s);
+}
+
+@keyframes fx-badge {
+  0%,
+  30%,
+  100% {
+    scale: 1;
+    box-shadow: 0 0 0 0 transparent;
+  }
+  12% {
+    scale: 1.14;
+    box-shadow: 0 0 0 7px color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+}
+
+.fx-step-art {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 68px;
+  height: 60px;
+  color: var(--accent);
+  pointer-events: none;
+  transition:
+    scale 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+    rotate 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+li:hover > .fx-step-art {
+  scale: 1.1;
+  rotate: -4deg;
+}
+
+.fx-step-art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.fx-step-art * {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.fx-art-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.55;
+}
+
+.fx-art-faint {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  opacity: 0.3;
+}
+
+.fx-art-soft {
+  fill: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.fx-art-fill {
+  fill: currentColor;
+}
+
+/* 1. The ball accelerates down, bounces once and settles. The ghosts get further apart: it's speeding up. */
+.fx-art-drop {
+  animation: fx-drop 2.6s infinite;
+}
+
+@keyframes fx-drop {
+  0% {
+    translate: 0 0;
+    opacity: 0;
+    animation-timing-function: ease-out;
+  }
+  5% {
+    translate: 0 0;
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+  }
+  45% {
+    translate: 0 36px;
+    animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1);
+  }
+  55% {
+    translate: 0 27px;
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+  }
+  65%,
+  88% {
+    translate: 0 36px;
+    opacity: 1;
+  }
+  100% {
+    translate: 0 36px;
+    opacity: 0;
+  }
+}
+
+.fx-art-ghost {
+  fill: currentColor;
+  opacity: 0;
+  animation: fx-ghost 2.6s infinite;
+}
+
+.fx-art-ghost--1 {
+  animation-delay: 0.32s;
+}
+
+.fx-art-ghost--2 {
+  animation-delay: 0.72s;
+}
+
+.fx-art-ghost--3 {
+  animation-delay: 1.02s;
+}
+
+@keyframes fx-ghost {
+  0% {
+    opacity: 0;
+  }
+  4%,
+  55% {
+    opacity: 0.35;
+  }
+  65%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* 2. The question bubble bobs, the "?" pops, the bulb's rays pulse. */
+.fx-art-bob {
+  animation: fx-bob 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes fx-bob {
+  to {
+    translate: 0 -2.5px;
+  }
+}
+
+.fx-art-q {
+  fill: currentColor;
+  font-size: 18px;
+  font-weight: 700;
+  animation: fx-q 3s ease-in-out infinite;
+}
+
+@keyframes fx-q {
+  0%,
+  20%,
+  100% {
+    scale: 1;
+  }
+  8% {
+    scale: 1.35;
+  }
+}
+
+.fx-art-rays {
+  animation: fx-rays 1.5s ease-in-out infinite alternate;
+}
+
+@keyframes fx-rays {
+  from {
+    opacity: 0.15;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* 3. Three predictions land on the target, then a check mark draws. */
+.fx-art-hit {
+  scale: 0;
+  animation: fx-hit 3.6s infinite;
+}
+
+.fx-art-hit--1 {
+  animation-delay: 0.2s;
+}
+
+.fx-art-hit--2 {
+  animation-delay: 0.6s;
+}
+
+.fx-art-hit--3 {
+  animation-delay: 1s;
+}
+
+@keyframes fx-hit {
+  0% {
+    scale: 0;
+    opacity: 1;
+  }
+  7% {
+    scale: 1.4;
+  }
+  11%,
+  70% {
+    scale: 1;
+    opacity: 1;
+  }
+  80%,
+  100% {
+    scale: 1;
+    opacity: 0;
+  }
+}
+
+.fx-art-check {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 30;
+  stroke-dashoffset: 30;
+  animation: fx-check 3.6s infinite;
+}
+
+@keyframes fx-check {
+  0%,
+  42% {
+    stroke-dashoffset: 30;
+    opacity: 1;
+  }
+  56%,
+  86% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+/* The moving parts of each illustration are coral: the falling ball, the "?", the hits and the check. */
+.fx-art-drop,
+.fx-art-ghost,
+.fx-art-hit,
+.fx-art-q {
+  fill: var(--fx-coral-glow);
+}
+
+.fx-art-check {
+  stroke: var(--fx-coral-glow);
+}
+
+/* ---------- Lab and teacher: a starry sky and cursor glow behind the page ---------- */
+
+html[data-fx~="backdrop"] main {
+  position: relative;
+  isolation: isolate;
+  background-image: radial-gradient(620px circle at var(--fx-gx, 50%) var(--fx-gy, 20%), color-mix(in srgb, var(--accent) calc(var(--fx-glow, 0) * 11%), transparent), transparent 70%);
+}
+
+/* Two tiles of different sizes (so the repeat doesn't show) that twinkle out of step. */
+html[data-fx~="backdrop"] main::before,
+html[data-fx~="backdrop"] main::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-repeat: repeat;
+  animation: fx-sky-twinkle 5.5s ease-in-out infinite alternate;
+}
+
+html[data-fx~="backdrop"] main::before {
+  background-image: var(--fx-stars-a, none);
+  background-size: 560px 560px;
+}
+
+html[data-fx~="backdrop"] main::after {
+  background-image: var(--fx-stars-b, none);
+  background-size: 790px 790px;
+  background-position: 137px 211px;
+  animation-duration: 7.5s;
+  animation-direction: alternate-reverse;
+}
+
+@keyframes fx-sky-twinkle {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---------- Lab: button ripple and Run burst ---------- */
+
+.fx-ripple {
+  position: fixed;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 80;
+}
+
+.fx-ripple > span {
+  position: absolute;
+  border-radius: 999px;
+  background: currentColor;
+  transform: scale(0);
+}
+
+.fx-burst {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 80;
+}
+
+/* ---------- Print: show the plain page ---------- */
+
+@media print {
+  .fx-letters,
+  .fx-probe,
+  .fx-ripple,
+  .fx-burst,
+  .fx-hero-logo,
+  .fx-step-art,
+  .fx-sky,
+  html[data-fx] main::before,
+  html[data-fx] main::after {
+    display: none !important;
+  }
+  html[data-fx] :is(h1, h2) {
+    -webkit-text-fill-color: currentColor !important;
+  }
+  html[data-fx] [data-fx-reveal] {
+    opacity: 1 !important;
+    translate: none !important;
+  }
+}

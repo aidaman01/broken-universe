@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
+import { FxLayer } from "@/fx";
 import { SITE } from "@/lib/site";
 import "./globals.css";
 
@@ -50,6 +51,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             Built for Ryze Hacks 2026 · AI in Education. Code decides what is true; AI only asks questions.
           </div>
         </footer>
+        <FxLayer />
       </body>
     </html>
   );
