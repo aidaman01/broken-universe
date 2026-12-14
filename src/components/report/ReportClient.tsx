@@ -124,7 +124,7 @@ export function ReportClient() {
       </div>
 
       <Card title="Your predictions" className="mt-6">
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Your predictions table">
           <table className="w-full border-collapse text-sm">
             <thead>
               <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted">

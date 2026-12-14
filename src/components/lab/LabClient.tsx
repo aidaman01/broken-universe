@@ -10,6 +10,7 @@ import { speakOutput } from "@/lib/format";
 import { createSession, sessionLaw } from "@/lib/session/create";
 import { canStartFinalTest, runsNeeded, studentRunCount } from "@/lib/session/reducer";
 import { dispatch, getSession, setSession, useSession } from "@/lib/session/store";
+import { JUDGE_BANNER, createJudgeSession } from "@/lib/session/judge";
 import type { Mode, Session } from "@/lib/session/types";
 import { DEFAULT_SETUP } from "@/lib/sim/controls";
 import type { ControlId, OutputId, Setup, WorldId } from "@/lib/sim/types";
@@ -18,6 +19,7 @@ import { ClaimBox } from "./ClaimBox";
 import { CoachCard } from "./CoachCard";
 import { ControlsPanel } from "./ControlsPanel";
 import { FinalTestPanel } from "./FinalTestPanel";
+import { JudgeTour } from "./JudgeTour";
 import { LogTable } from "./LogTable";
 import { ReadyCard } from "./ReadyCard";
 import { ScatterGraph } from "./ScatterGraph";
@@ -35,11 +37,12 @@ export function LabClient({ worldId }: { worldId: WorldId }) {
   use(browser("The lab keeps its session in this browser."));
   const params = useSearchParams();
   const router = useRouter();
-  const mode: Mode = params.get("mode") === "judge" ? "judge" : "normal";
+  // Judge mode is a fixed Drop Tower session; elsewhere the flag is ignored.
+  const mode: Mode = params.get("mode") === "judge" && worldId === "drop-tower" ? "judge" : "normal";
   const world = getWorld(worldId);
 
   useEffect(() => {
-    if (wantsFresh(getSession(), worldId, mode)) setSession(createSession(worldId));
+    if (wantsFresh(getSession(), worldId, mode)) setSession(mode === "judge" ? createJudgeSession() : createSession(worldId));
   }, [worldId, mode]);
 
   const session = useSession();
@@ -53,6 +56,8 @@ export function LabClient({ worldId }: { worldId: WorldId }) {
   const [playback, setPlayback] = useState<Playback | null>(null);
   const [announcement, setAnnouncement] = useState("");
   const [axes, setAxes] = useState<{ x: ControlId; y: OutputId }>({ x: world.controls[0]!, y: world.primaryOutput });
+  const [tourHidden, setTourHidden] = useState(false);
+  const [tourAxesSet, setTourAxesSet] = useState(false);
 
   // When a new templated nudge appears, ask the AI to word it (normal mode only). The template stays on failure.
   const nudgeSeq = ready?.activeNudge?.source === "template" ? ready.activeNudge.seq : null;
@@ -106,9 +111,27 @@ export function LabClient({ worldId }: { worldId: WorldId }) {
   };
 
   const runs = studentRunCount(ready);
+  const judge = ready.mode === "judge";
+  // The tour step follows progress: first run, then a claim, then enough runs, then the test.
+  const tourStep = !judge || inFinalTest ? 0 : runs === 0 ? 1 : ready.hypotheses.length === 0 ? 2 : !canStartFinalTest(ready) ? 3 : 4;
+  if (tourStep === 3 && !tourAxesSet) {
+    // Step 3 of the tour: show height against fall time.
+    setTourAxesSet(true);
+    setAxes({ x: "height", y: "fallTime" });
+  }
 
   return (
     <div className="mx-auto max-w-6xl px-5 py-8 sm:py-10">
+      {judge && (
+        <p className="mb-6 rounded-xl border border-accent/40 bg-accent-soft px-4 py-3 text-sm font-medium" role="note">
+          {JUDGE_BANNER}
+          {tourHidden && !inFinalTest && (
+            <button type="button" onClick={() => setTourHidden(false)} className="ml-2 font-semibold text-accent underline-offset-2 hover:underline">
+              Show the tour
+            </button>
+          )}
+        </p>
+      )}
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-sm font-medium text-accent">Planet Kepler-7 · {world.name}</p>
@@ -116,11 +139,12 @@ export function LabClient({ worldId }: { worldId: WorldId }) {
         </div>
         <p className="text-sm text-muted tabular-nums">
           {runs} {runs === 1 ? "run" : "runs"} so far
+          {ready.runs.length > runs && <span> · {ready.runs.length - runs} example</span>}
         </p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           {inFinalTest && ready.finalTest ? (
             <FinalTestPanel world={world} setups={ready.finalTest.setups} onSubmit={submitFinalTest} />
           ) : (
@@ -145,14 +169,16 @@ export function LabClient({ worldId }: { worldId: WorldId }) {
           )}
         </div>
 
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           <CoachCard nudge={inFinalTest ? null : ready.activeNudge} silent={inFinalTest} onDismiss={() => dispatch({ type: "dismissNudge" })} />
           {!inFinalTest && (
             <>
               <Card title="My claim" id="claim">
                 <ClaimBox hypotheses={ready.hypotheses} onSubmit={submitClaim} placeholder={CLAIM_PLACEHOLDERS[worldId]} />
               </Card>
+              <div id="ready" className="scroll-mt-24">
               <ReadyCard runs={runs} needed={runsNeeded(ready)} hasClaim={ready.hypotheses.length > 0} onStart={startFinalTest} highlight={canStartFinalTest(ready)} />
+              </div>
             </>
           )}
           <Card title="Graph" id="graph">
@@ -169,6 +195,9 @@ export function LabClient({ worldId }: { worldId: WorldId }) {
           </p>
         </div>
       </div>
+
+      {tourStep > 0 && !tourHidden && <JudgeTour step={tourStep} onHide={() => setTourHidden(true)} onStartTest={startFinalTest} />}
+      {tourStep > 0 && !tourHidden && <div className="h-36 sm:h-0" aria-hidden="true" />}
 
       <div aria-live="polite" role="status" className="sr-only">
         {announcement}

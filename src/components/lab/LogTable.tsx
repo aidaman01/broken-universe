@@ -9,7 +9,7 @@ export function LogTable({ world, runs, highlight }: { world: World; runs: Run[]
   }
   const rows = [...runs].reverse();
   return (
-    <div className="-mx-5 overflow-x-auto px-5 sm:mx-0 sm:px-0">
+    <div className="-mx-5 overflow-x-auto px-5 sm:mx-0 sm:px-0" tabIndex={0} role="region" aria-label="Run log, scrolls sideways on small screens">
       <table className="w-full border-collapse text-sm">
         <caption className="sr-only">Run log, newest first</caption>
         <thead>

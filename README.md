@@ -1,0 +1,172 @@
+# Broken Universe
+
+**One law of physics is broken. Find it.**
+
+Broken Universe is a 2D physics lab for students aged 16–18. Each session, one law of physics is secretly changed: gravity might weaken with height, heavy balls might fall faster, a pendulum's period might stop following √L. Students run experiments, log results, write a claim, and then prove they found the law by predicting three setups they have never run. An AI lab coach watches *how* they investigate and asks one short question when it spots a gap in their method. It never hints at the answer.
+
+Live: **https://broken-universe.vercel.app**
+
+## The problem
+
+Science courses ask students to plan fair tests, control variables, repeat measurements and change their minds when the evidence disagrees. Labs rarely train this. Students usually know the expected answer before they start, so the experiment becomes a ritual that confirms it. A chatbot makes this worse, because it hands over answers instantly.
+
+Broken Universe flips the setup: **the answer is unknown, so the method is all the student has.** Normal physics is the wrong answer, so a student can't pass the final test from memory, and the AI can't give the answer away because it never sees it.
+
+## Try it in 60 seconds (judge mode)
+
+1. Open **https://broken-universe.vercel.app** and press **Try it in 60 seconds (judge mode)**.
+2. The lab opens with 3 example runs already in the log. A tour in the corner guides you:
+   1. Change the mass **and** the height, then press **Run**. The coach asks how you'd know which change mattered.
+   2. Submit the claim *"Heavier balls fall faster"*. The coach points you to runs 1 and 2, which contradict it.
+   3. Keep the mass at 1 kg and try heights of 5, 25 and 50 m. The graph switches to height against fall time.
+   4. Take the final test: predict three new setups. Code scores them (within 15%, 2 of 3 to pass), and the report reveals the law and scores four inquiry skills.
+
+Judge mode is fixed (law D1, L = 20 m, a fixed noise seed), needs no API key, and makes no AI calls.
+
+## How it works
+
+```mermaid
+flowchart LR
+  subgraph Browser
+    C[Controls] --> S["Simulation (RK4)<br/>with the hidden law"]
+    S --> L[Run log]
+    L --> D["Detectors<br/>(7 method checks)"]
+    D --> K[Coach card]
+    L --> G[Graph]
+    L --> F["Final test<br/>(generated + scored by code)"]
+    F --> R["Report<br/>reveal + 4 skills"]
+  end
+  subgraph Server ["Server (Next.js API routes)"]
+    H["/api/hypothesis<br/>claim → structured claim"]
+    CO["/api/coach<br/>re-word the coach's question"]
+  end
+  K -- "detector id, run numbers,<br/>logged numbers" --> CO
+  CO -- "one question (safety-filtered)" --> K
+  Claim[Claim box] -- "student's sentence,<br/>control names" --> H
+  H --> D
+```
+
+The hidden law is only used by the in-browser simulation and the final-test generator. **The two AI routes never receive the law id or its constants.** Their Zod input schemas are `.strict()` and have no such field, so a request containing `lawId` is rejected with 400. A test (`tests/api/importGraph.test.ts`) also walks each route's import graph and fails if the law registry is reachable.
+
+### Worlds and laws
+
+| World | Output | Laws (one picked at random per session, constants random) |
+| --- | --- | --- |
+| Drop Tower | fall time | D1 gravity weakens with height · D2 heavier balls feel stronger gravity · D3 one colour feels stronger gravity |
+| Pendulum | period | P1 period scales as L^p, not √L · P2 heavier bobs swing faster |
+
+Each law has *decoy* controls that make less than 1% difference, and a test checks this for every law across 50 seeds. The simulation is a fixed-step RK4 integrator (dt = 1/240 s) with interpolated events, and measurements carry 1% Gaussian noise.
+
+### The coach
+
+Seven rule-based detectors run on the log after every run and every claim. In priority order:
+
+1. `CLAIM_CONTRADICTED`
+2. `MULTI_CHANGE`
+3. `FEW_VALUES`
+4. `NO_REPEAT`
+5. `NARROW_RANGE`
+6. `UNTESTED`
+7. `NO_CLAIM`
+
+The first allowed match speaks. Cooldowns stop the coach from nagging: at most one question every 3 runs, and the same detector at most once every 6 runs. **Code decides what the coach talks about; the AI only words it.**
+
+## How AI is used, and where it is not
+
+| Where | What the AI does | What it receives | Fallback (no key, timeout, bad output) |
+| --- | --- | --- | --- |
+| Coach card | Re-words a detector's templated question in a friendlier, specific way | Detector id, the world's control and output names, up to 8 relevant log rows, the claim text | The template question (2–3 per detector) |
+| Claim box | Turns the student's sentence into `{variable, outcome, relation, testable}` | The sentence and the world's control/output names | A rule-based parser (synonyms and direction words) |
+| Report (optional) | Says whether the student's statement of the law matches it | Law id and the statement, *after* the test is over | No grade shown |
+
+The AI is **not** used to choose the law, run the physics, decide when the coach speaks, generate the final test or score it. Every AI answer passes a safety filter before a student sees it: at most 30 words, must be a question, no claim phrases like "the law is", numbers only if they are logged run numbers, no emoji. Anything that fails falls back to the template.
+
+The model is Gemini via `@google/genai`, server-side only. The key and model are read from `GEMINI_API_KEY` and `GEMINI_MODEL`, never exposed to the browser, and no model name is hardcoded. Each route is limited to 20 requests per minute per IP and rejects bodies over 8 KB. **Everything works with no key.**
+
+## Run it locally
+
+```bash
+npm i
+cp .env.example .env.local   # optional: add GEMINI_API_KEY and GEMINI_MODEL
+npm run dev                  # http://localhost:3000
+```
+
+Node 20.9 or newer. With no `.env.local` the app runs fully on its fallbacks.
+
+## Tests
+
+```bash
+npm test          # Vitest
+npm run lint
+npm run typecheck
+```
+
+The suite covers:
+
+- **Physics:** fall time matches √(2h/g) within 1%, and the small-angle pendulum period matches 2π√(L/g).
+- **Laws, for every law across 50 seeds:**
+  - decoys change the output by less than 1%;
+  - the final-test generator finds 3 valid setups, at least 2 of them 25% away from normal physics;
+  - predictions from the hidden law pass the final test;
+  - predictions from normal physics fail it.
+- **Coach:**
+  - each detector has a fixture log that fires it and one that doesn't;
+  - selection order and cooldowns;
+  - safety filter cases;
+  - fallback parser cases ("heavier balls fall faster" → mass, fall time, negative).
+- **API:**
+  - strict schemas reject law fields;
+  - no-key fallbacks;
+  - rate limit and size limit;
+  - the import-graph check.
+- **End to end:** a `sessionReducer` test replays the judge-mode script and checks every beat:
+  - MULTI_CHANGE fires at step 1;
+  - CLAIM_CONTRADICTED fires at step 2, citing runs 1 and 2;
+  - the final test passes;
+  - the report shows all 4 skills.
+
+## Results (classmate pilot)
+
+*To be filled in after the pilot.* Planned format:
+
+- **Participants:** [N] classmates aged 16–18. This is a pilot, not a study.
+- **Before:** 3 multiple-choice questions on controlling variables, plus one open design question.
+- **Session:** one 10-minute Broken Universe session.
+- **After:** 3 parallel questions, plus the same open design question.
+
+| Measure | Before | After |
+| --- | --- | --- |
+| Multiple-choice correct (of 3, mean) | [ ] | [ ] |
+| Open designs that change only one variable | [ ] / [N] | [ ] / [N] |
+
+Teacher quote: [ ]
+
+## Accessibility and design
+
+- Works at 360 px wide and with a keyboard alone.
+- Visible focus rings everywhere.
+- Colour contrast meets WCAG AA in light and dark mode.
+- Respects `prefers-reduced-motion`.
+- A screen-reader announcement after every run ("Run 5: fall time 3.12 seconds").
+- The graph, log and final test are all readable without the animation.
+
+## Limitations
+
+- **The law is chosen in the browser**, so a determined student can find it in the developer tools or localStorage. This is a learning tool, not an exam.
+- Two worlds and five laws so far. Each session's law is random, but a student who plays many times will start to recognise the families.
+- The skill scores are simple heuristics computed from the log, not a validated assessment.
+- No accounts and no database: a session lives in one browser's localStorage. The teacher view uses sample data.
+
+## Project layout
+
+```
+src/lib/sim/        worlds, integrator, controls, noise
+src/lib/laws/       the law registry (only the browser uses it)
+src/lib/coach/      detectors, selection, templates, safety filter, fallback parser
+src/lib/session/    session state, pure reducer, judge mode
+src/lib/finalTest.ts, scoring.ts
+src/lib/ai/         Gemini wrapper and prompts (server-only)
+src/app/api/        coach and hypothesis routes
+src/components/lab/ the lab UI
+tests/              Vitest suites
+```
