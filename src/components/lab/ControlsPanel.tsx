@@ -4,7 +4,9 @@ import { useId, useState } from "react";
 import { roundToStep, stepDecimals } from "@/lib/format";
 import { CONTROLS, type CategoricalControlDef, type NumericControlDef } from "@/lib/sim/controls";
 import type { ControlId, Setup, World } from "@/lib/sim/types";
+import { TILT_MESSAGES } from "@/lib/tilt";
 import { OBJECT_COLOURS, useThemeColors } from "@/lib/ui/theme";
+import { useTilt } from "./useTilt";
 
 type Props = {
   world: World;
@@ -53,8 +55,11 @@ function NumericControl({ def, value, onChange, disabled }: { def: NumericContro
   const decimals = stepDecimals(def.step);
   // Text being typed; committed (clamped and rounded) on blur or Enter.
   const [draft, setDraft] = useState<string | null>(null);
+  // Only the ramp angle can be set by tilting the phone.
+  const tilt = useTilt(def, value, onChange, def.id === "rampAngle");
   const commit = () => {
     if (draft === null) return;
+    tilt.stopIfOn();
     const n = Number(draft);
     if (draft.trim() !== "" && Number.isFinite(n)) onChange(roundToStep(n, def.step, def.min, def.max));
     setDraft(null);
@@ -99,6 +104,7 @@ function NumericControl({ def, value, onChange, disabled }: { def: NumericContro
         disabled={disabled}
         onChange={(e) => {
           setDraft(null);
+          tilt.stopIfOn();
           onChange(roundToStep(Number(e.target.value), def.step, def.min, def.max));
         }}
         className="mt-2 w-full accent-[var(--accent)]"
@@ -111,6 +117,25 @@ function NumericControl({ def, value, onChange, disabled }: { def: NumericContro
           {def.max} {def.unit}
         </span>
       </div>
+      {tilt.support !== "none" && (
+        <div className="mt-3">
+          <button
+            type="button"
+            aria-pressed={tilt.on}
+            disabled={disabled}
+            onClick={tilt.toggle}
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-surface px-3 text-sm font-medium transition hover:border-accent aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-accent disabled:opacity-60"
+          >
+            <svg viewBox="0 0 20 20" className="h-4 w-4" aria-hidden="true">
+              <rect x="6" y="2.5" width="8" height="15" rx="1.8" fill="none" stroke="currentColor" strokeWidth="1.6" transform="rotate(-18 10 10)" />
+            </svg>
+            {tilt.on ? "Stop tilt" : "Tilt your phone to set"}
+          </button>
+          <p className="mt-1.5 text-xs text-muted" role="status" aria-live="polite">
+            {TILT_MESSAGES[tilt.status]}
+          </p>
+        </div>
+      )}
     </div>
   );
 }

@@ -57,6 +57,8 @@ The hidden law is only used by the in-browser simulation and the final-test gene
 | Ramp | slide time (2 m) | R1 one colour has almost no friction · R2 friction grows with speed · R3 heavier blocks have more friction |
 | Any | | C0 the control world: nothing is broken. About 1 session in 10, in any world, on its own random stream |
 
+On a phone, the Ramp world also offers **Tilt your phone to set** for the ramp angle (device orientation sensor). It appears only on touch screens with the sensor API, asks for permission on the tap where iOS needs it, and falls back to the slider with a message when permission is refused or no reading arrives within 1.5 s. Moving the slider or typing a value stops tilting.
+
 C0 ("Is anything broken?") tests over-claiming. Its final test uses three varied setups, and normal-physics predictions pass it; for every other law they fail. The lab briefing says something is *probably* different, so concluding "nothing is broken" is a fair answer.
 
 Each law has *decoy* controls that make less than 1% difference, and a test checks this for every law across 50 seeds. The simulation is a fixed-step RK4 integrator (dt = 1/240 s) with interpolated events, and measurements carry 1% Gaussian noise.
