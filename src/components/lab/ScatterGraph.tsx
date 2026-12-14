@@ -8,6 +8,7 @@ import type { Run } from "@/lib/session/types";
 import { CONTROLS, OUTPUTS } from "@/lib/sim/controls";
 import type { ControlId, OutputId, World } from "@/lib/sim/types";
 import { useThemeColors } from "@/lib/ui/theme";
+import { niceTicks } from "@/lib/ui/ticks";
 
 type Point = { x: number; y: number; run: Run };
 
@@ -41,7 +42,9 @@ export function ScatterGraph({
       return { x, y: run.outputs[yKey]!, run };
     });
 
-  const xDomain: [number, number] = categorical ? [-0.5, options.length - 0.5] : [0, xDef.max];
+  const xTicks = categorical ? options.map((_, i) => i) : niceTicks(xDef.max);
+  const xDomain: [number, number] = categorical ? [-0.5, options.length - 0.5] : [0, xTicks.at(-1)!];
+  const yTicks = niceTicks(Math.max(0, ...points.map((p) => p.y)) * 1.08, 4);
   const xLabel = categorical ? xDef.label : `${xDef.label} (${xDef.unit})`;
   const yLabel = `${OUTPUTS[yKey].label} (${OUTPUTS[yKey].unit})`;
 
@@ -99,8 +102,7 @@ export function ScatterGraph({
                   type="number"
                   dataKey="x"
                   domain={xDomain}
-                  ticks={categorical ? options.map((_, i) => i) : undefined}
-                  tickCount={categorical ? undefined : 6}
+                  ticks={xTicks}
                   tickFormatter={(v: number) => (categorical ? capital(options[Math.round(v)] ?? "") : String(v))}
                   tick={{ fill: theme.muted, fontSize: 12 }}
                   stroke={theme.border}
@@ -110,7 +112,8 @@ export function ScatterGraph({
                 <YAxis
                   type="number"
                   dataKey="y"
-                  domain={[0, "auto"]}
+                  domain={[0, yTicks.at(-1)!]}
+                  ticks={yTicks}
                   tick={{ fill: theme.muted, fontSize: 12 }}
                   stroke={theme.border}
                   width={44}
