@@ -15,7 +15,7 @@ export function sessionLaw(session: Pick<Session, "lawId" | "lawParams">): Activ
   return activeLaw(session.lawId, session.lawParams);
 }
 
-export function createSession(worldId: WorldId, opts: { seed?: number; now?: number } = {}): Session {
+export function createSession(worldId: WorldId, opts: { seed?: number; now?: number; fromChallenge?: boolean } = {}): Session {
   const seed = opts.seed ?? newSeed();
   const { lawId, params } = pickSessionLaw(worldId, deriveRng(seed, "law"), deriveRng(seed, "control"));
   return {
@@ -34,5 +34,6 @@ export function createSession(worldId: WorldId, opts: { seed?: number; now?: num
     statementGrade: null,
     seq: 0,
     createdAt: opts.now ?? Date.now(),
+    ...(opts.fromChallenge ? { fromChallenge: true } : {}),
   };
 }

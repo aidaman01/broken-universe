@@ -77,6 +77,8 @@ export type FinalTest = {
   correct?: number;
   passed?: boolean;
   statement?: string;
+  /** When the predictions were submitted (ms), for the challenge race time. */
+  submittedAt?: number;
 };
 
 export type StatementGrade = { match: "yes" | "partly" | "no"; feedback: string };
@@ -99,4 +101,6 @@ export type Session = {
   /** Monotonic counter for ordering hypotheses and nudges. */
   seq: number;
   createdAt: number;
+  /** True when the session was started from a challenge link (a classmate's seed). */
+  fromChallenge?: boolean;
 };
