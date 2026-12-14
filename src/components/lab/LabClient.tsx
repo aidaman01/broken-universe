@@ -12,6 +12,9 @@ import type { Mode, Session } from "@/lib/session/types";
 import { DEFAULT_SETUP } from "@/lib/sim/controls";
 import type { ControlId, OutputId, Setup, WorldId } from "@/lib/sim/types";
 import { getWorld } from "@/lib/sim/worlds";
+import { parseClaim, wordNudge } from "@/lib/coach/client";
+import { ClaimBox } from "./ClaimBox";
+import { CoachCard } from "./CoachCard";
 import { ControlsPanel } from "./ControlsPanel";
 import { LogTable } from "./LogTable";
 import { ScatterGraph } from "./ScatterGraph";
@@ -43,7 +46,28 @@ export function LabClient({ worldId }: { worldId: WorldId }) {
   const [announcement, setAnnouncement] = useState("");
   const [axes, setAxes] = useState<{ x: ControlId; y: OutputId }>({ x: world.controls[0]!, y: world.primaryOutput });
 
+  // When a new templated nudge appears, ask the AI to word it (normal mode only). The template stays on failure.
+  const nudgeSeq = ready?.activeNudge?.source === "template" ? ready.activeNudge.seq : null;
+  useEffect(() => {
+    if (nudgeSeq === null) return;
+    const s = getSession();
+    const nudge = s?.activeNudge;
+    if (!s || !nudge || nudge.seq !== nudgeSeq || s.mode === "judge") return;
+    let cancelled = false;
+    void wordNudge(s, world, nudge).then((text) => {
+      if (!cancelled && text) dispatch({ type: "nudgeWorded", seq: nudgeSeq, text });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [nudgeSeq, world]);
+
   if (!ready) return <LabSkeleton />;
+
+  const submitClaim = async (text: string) => {
+    const { parsed, source } = await parseClaim(text, world, ready.mode);
+    dispatch({ type: "submitHypothesis", text, parsed, source });
+  };
 
   const run = () => {
     dispatch({ type: "run", setup, timestamp: Date.now() });
@@ -95,11 +119,15 @@ export function LabClient({ worldId }: { worldId: WorldId }) {
         </div>
 
         <div className="space-y-6">
+          <CoachCard nudge={ready.activeNudge} onDismiss={() => dispatch({ type: "dismissNudge" })} />
+          <Card title="My claim" id="claim">
+            <ClaimBox hypotheses={ready.hypotheses} onSubmit={submitClaim} placeholder={CLAIM_PLACEHOLDERS[worldId]} />
+          </Card>
           <Card title="Graph" id="graph">
             <ScatterGraph world={world} runs={ready.runs} xKey={axes.x} yKey={axes.y} onAxesChange={(x, y) => setAxes({ x, y })} />
           </Card>
           <Card title="Log" id="log" action={<span className="text-xs text-muted">Newest first</span>}>
-            <LogTable world={world} runs={ready.runs} />
+            <LogTable world={world} runs={ready.runs} highlight={ready.activeNudge?.runs} />
           </Card>
           <p className="text-sm text-muted">
             <Link href="/" className="font-medium text-accent hover:underline">
@@ -115,6 +143,12 @@ export function LabClient({ worldId }: { worldId: WorldId }) {
     </div>
   );
 }
+
+const CLAIM_PLACEHOLDERS: Record<WorldId, string> = {
+  "drop-tower": "For example: Heavier balls fall faster.",
+  pendulum: "For example: Longer pendulums swing more slowly.",
+  ramp: "For example: Steeper ramps are faster.",
+};
 
 const OUTPUT_WORDS: Record<OutputId, string> = {
   fallTime: "fall time",
