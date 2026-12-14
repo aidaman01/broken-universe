@@ -4,7 +4,8 @@ export const TOUR_STEPS = [
   { target: "experiment", text: "Change the mass AND the height (by at least 10 m), then press Run." },
   { target: "claim", text: "Type a claim, for example ‘Heavier balls fall faster’, and submit it." },
   { target: "graph", text: "Keep the mass at 1 kg and try heights of 5, 25 and 50 m. Watch the graph." },
-  { target: "ready", text: "Ready? Take the final test." },
+  // The last step stays up until the test starts, so this is where the judge revises the claim.
+  { target: "claim", text: "Does your claim still fit the graph? Update it to match what you saw, then take the final test." },
 ] as const;
 
 /**
@@ -16,8 +17,10 @@ export function JudgeTour({ step, onHide, onStartTest }: { step: number; onHide:
   if (!current) return null;
   const show = () => {
     const el = document.getElementById(current.target);
-    el?.scrollIntoView({ behavior: "smooth", block: "center" });
-    el?.querySelector<HTMLElement>("input, textarea, select, button")?.focus({ preventScroll: true });
+    // Centre the field that gets focus, not the whole card, so the tour panel never covers it on a phone.
+    const field = el?.querySelector<HTMLElement>(current.target === "claim" ? "textarea" : "input, textarea, select, button");
+    (field ?? el)?.scrollIntoView({ behavior: "smooth", block: "center" });
+    field?.focus({ preventScroll: true });
   };
   return (
     <aside
@@ -37,14 +40,13 @@ export function JudgeTour({ step, onHide, onStartTest }: { step: number; onHide:
       <p aria-live="polite" className="mt-2 font-medium leading-snug">
         {current.text}
       </p>
-      <div className="mt-3 flex items-center gap-3">
-        {step === TOUR_STEPS.length ? (
+      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+        <button type="button" onClick={show} className="min-h-10 rounded-lg border border-accent px-4 text-sm font-semibold text-accent hover:bg-accent-soft">
+          {step === TOUR_STEPS.length ? "Update my claim" : "Show me"}
+        </button>
+        {step === TOUR_STEPS.length && (
           <button type="button" onClick={onStartTest} className="min-h-10 rounded-lg bg-accent px-4 text-sm font-semibold text-accent-ink hover:bg-accent-strong">
             Take the final test
-          </button>
-        ) : (
-          <button type="button" onClick={show} className="min-h-10 rounded-lg border border-accent px-4 text-sm font-semibold text-accent hover:bg-accent-soft">
-            Show me
           </button>
         )}
         <button type="button" onClick={onHide} className="ml-auto min-h-10 px-2 text-sm text-muted hover:text-ink">

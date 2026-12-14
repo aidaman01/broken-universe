@@ -213,7 +213,7 @@ export function LabClient({ worldId }: { worldId: WorldId }) {
       </div>
 
       {tourStep > 0 && !tourHidden && <JudgeTour step={tourStep} onHide={() => setTourHidden(true)} onStartTest={startFinalTest} />}
-      {tourStep > 0 && !tourHidden && <div className="h-36 sm:h-0" aria-hidden="true" />}
+      {tourStep > 0 && !tourHidden && <div className="h-56 sm:h-0" aria-hidden="true" />}
 
       <div aria-live="polite" role="status" className="sr-only">
         {announcement}
