@@ -19,7 +19,7 @@ Broken Universe flips the setup: **the answer is unknown, so the method is all t
    1. Change the mass **and** the height, then press **Run**. The coach asks how you'd know which change mattered.
    2. Submit the claim *"Heavier balls fall faster"*. The coach points you to runs 1 and 2, which contradict it.
    3. Keep the mass at 1 kg and try heights of 5, 25 and 50 m. The graph switches to height against fall time.
-   4. Take the final test: predict three new setups. Code scores them (within 15%, 2 of 3 to pass), and the report reveals the law and scores four inquiry skills.
+   4. Take the final test: predict three new setups. Code scores them (within 15%, 2 of 3 to pass), and the report reveals the law, scores four inquiry skills and shows **how your thinking changed**: each claim, the moment the coach pointed to runs that didn't fit it, any revised claim (and how many runs later), and the final statement. It is built only from what the session already stores.
 
 Judge mode is fixed (law D1, L = 20 m, a fixed noise seed), needs no API key, and makes no AI calls.
 

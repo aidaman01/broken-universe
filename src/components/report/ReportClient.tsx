@@ -17,6 +17,7 @@ import { dispatch, getSession, setSession, useSession } from "@/lib/session/stor
 import type { Session } from "@/lib/session/types";
 import { CONTROLS } from "@/lib/sim/controls";
 import { getWorld } from "@/lib/sim/worlds";
+import { ThinkingTimeline } from "./ThinkingTimeline";
 
 /** Ask for a grade of the student's statement once, after the test. No key → no grade. */
 function useStatementGrade(session: Session | null) {
@@ -183,6 +184,10 @@ export function ReportClient() {
             </tbody>
           </table>
         </div>
+      </Card>
+
+      <Card title="How your thinking changed" className="mt-6">
+        <ThinkingTimeline session={session} />
       </Card>
 
       <Card title="How you investigated" className="mt-6">
