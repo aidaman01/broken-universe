@@ -5,13 +5,15 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { use, useEffect, useState } from "react";
 import { browser } from "react-dom";
 import { Card } from "@/components/Card";
+import { ShareChallenge } from "@/components/ShareChallenge";
+import { readLabRequest, type LabRequest } from "@/lib/challenge";
 import { parseClaim, wordNudge } from "@/lib/coach/client";
 import { speakOutput } from "@/lib/format";
 import { createSession, sessionLaw } from "@/lib/session/create";
 import { canStartFinalTest, runsNeeded, studentRunCount } from "@/lib/session/reducer";
 import { dispatch, getSession, setSession, useSession } from "@/lib/session/store";
 import { JUDGE_BANNER, createJudgeSession } from "@/lib/session/judge";
-import type { Mode, Session } from "@/lib/session/types";
+import type { Session } from "@/lib/session/types";
 import { DEFAULT_SETUP } from "@/lib/sim/controls";
 import type { ControlId, OutputId, Setup, WorldId } from "@/lib/sim/types";
 import { getWorld } from "@/lib/sim/worlds";
@@ -25,8 +27,10 @@ import { ReadyCard } from "./ReadyCard";
 import { ScatterGraph } from "./ScatterGraph";
 import { SimCanvas, type Playback } from "./SimCanvas";
 
-function wantsFresh(s: Session | null, worldId: WorldId, mode: Mode) {
-  return !s || s.worldId !== worldId || s.mode !== mode || s.phase === "report";
+function wantsFresh(s: Session | null, worldId: WorldId, req: LabRequest) {
+  if (!s || s.worldId !== worldId || s.mode !== req.mode || s.phase === "report") return true;
+  // A challenge link replaces the current session unless it is that same challenge.
+  return req.challengeSeed !== null && s.seed !== req.challengeSeed;
 }
 
 function initialSetup(s: Session | null): Setup {
@@ -37,16 +41,21 @@ export function LabClient({ worldId }: { worldId: WorldId }) {
   use(browser("The lab keeps its session in this browser."));
   const params = useSearchParams();
   const router = useRouter();
-  // Judge mode is a fixed Drop Tower session; elsewhere the flag is ignored.
-  const mode: Mode = params.get("mode") === "judge" && worldId === "drop-tower" ? "judge" : "normal";
+  // Judge mode is a fixed Drop Tower session; elsewhere the flag is ignored. A challenge link fixes the seed.
+  const { mode, challengeSeed, badChallenge } = readLabRequest(params, worldId);
+  const request: LabRequest = { mode, challengeSeed, badChallenge };
   const world = getWorld(worldId);
 
   useEffect(() => {
-    if (wantsFresh(getSession(), worldId, mode)) setSession(mode === "judge" ? createJudgeSession() : createSession(worldId));
-  }, [worldId, mode]);
+    const req: LabRequest = { mode, challengeSeed, badChallenge: false };
+    if (!wantsFresh(getSession(), worldId, req)) return;
+    if (mode === "judge") setSession(createJudgeSession());
+    else if (challengeSeed !== null) setSession(createSession(worldId, { seed: challengeSeed, fromChallenge: true }));
+    else setSession(createSession(worldId));
+  }, [worldId, mode, challengeSeed]);
 
   const session = useSession();
-  const ready = session && !wantsFresh(session, worldId, mode) ? session : null;
+  const ready = session && !wantsFresh(session, worldId, request) ? session : null;
 
   // Controls start from the last logged run; reset when a new session starts (new seed).
   const [setupState, setSetupState] = useState<{ seed: number | null; setup: Setup }>(() => ({ seed: ready?.seed ?? null, setup: initialSetup(ready) }));
@@ -106,7 +115,7 @@ export function LabClient({ worldId }: { worldId: WorldId }) {
   };
 
   const submitFinalTest = (predictions: (number | null)[], statement: string) => {
-    dispatch({ type: "submitFinalTest", predictions, statement });
+    dispatch({ type: "submitFinalTest", predictions, statement, timestamp: Date.now() });
     router.push("/report");
   };
 
@@ -138,10 +147,16 @@ export function LabClient({ worldId }: { worldId: WorldId }) {
           <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">{inFinalTest ? "Final test" : "Find the broken law"}</h1>
         </div>
         <p className="text-sm text-muted tabular-nums">
+          {ready.fromChallenge && <span className="font-medium text-accent">Challenge · </span>}
           {runs} {runs === 1 ? "run" : "runs"} so far
           {ready.runs.length > runs && <span> · {ready.runs.length - runs} example</span>}
         </p>
       </div>
+      {badChallenge && (
+        <p className="mb-6 rounded-xl border border-border bg-surface-2 px-4 py-3 text-sm" role="note">
+          That challenge code didn&apos;t work. Check the link and try again.
+        </p>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
         <div className="min-w-0 space-y-6">
@@ -193,6 +208,7 @@ export function LabClient({ worldId }: { worldId: WorldId }) {
             </Link>
             <span className="ml-2">Your progress is saved in this browser.</span>
           </p>
+          {!judge && !inFinalTest && <ShareChallenge worldId={worldId} seed={ready.seed} />}
         </div>
       </div>
 

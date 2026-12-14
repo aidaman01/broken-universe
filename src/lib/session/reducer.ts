@@ -14,7 +14,7 @@ export type SessionAction =
   /** The AI worded the active nudge; replaces the template text if it is still the active nudge. */
   | { type: "nudgeWorded"; seq: number; text: string }
   | { type: "startFinalTest" }
-  | { type: "submitFinalTest"; predictions: (number | null)[]; statement: string }
+  | { type: "submitFinalTest"; predictions: (number | null)[]; statement: string; timestamp?: number }
   | { type: "setGrade"; grade: StatementGrade };
 
 /** Runs needed before the final test (example runs don't count): 5, or 3 in judge mode. */
@@ -91,7 +91,14 @@ export function sessionReducer(state: Session, action: SessionAction): Session {
       return {
         ...state,
         phase: "report",
-        finalTest: { ...state.finalTest, items, correct, passed, statement: action.statement.trim() },
+        finalTest: {
+          ...state.finalTest,
+          items,
+          correct,
+          passed,
+          statement: action.statement.trim(),
+          ...(action.timestamp !== undefined ? { submittedAt: action.timestamp } : {}),
+        },
       };
     }
     case "setGrade":

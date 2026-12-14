@@ -5,11 +5,14 @@ import { useRouter } from "next/navigation";
 import { use, useEffect } from "react";
 import { browser } from "react-dom";
 import { Card } from "@/components/Card";
+import { ShareChallenge } from "@/components/ShareChallenge";
+import { encodeChallenge } from "@/lib/challenge";
 import { formatControlValue, formatOutput } from "@/lib/format";
 import { TOLERANCE } from "@/lib/finalTest";
 import { getLaw } from "@/lib/laws/registry";
 import { computeSkills } from "@/lib/scoring";
 import { createSession } from "@/lib/session/create";
+import { studentRunCount } from "@/lib/session/reducer";
 import { dispatch, getSession, setSession, useSession } from "@/lib/session/store";
 import type { Session } from "@/lib/session/types";
 import { CONTROLS } from "@/lib/sim/controls";
@@ -93,6 +96,17 @@ export function ReportClient() {
           New mystery
         </button>
       </div>
+
+      {session.fromChallenge && (
+        <p className="mt-4 inline-flex flex-wrap gap-x-2 rounded-xl border border-accent/40 bg-accent-soft px-4 py-2 text-sm" role="note">
+          <span className="font-semibold">Challenge {encodeChallenge(session.seed)}</span>
+          <span className="tabular-nums">
+            {test.correct} of 3 · {studentRunCount(session)} {studentRunCount(session) === 1 ? "run" : "runs"}
+            {test.submittedAt !== undefined && ` · ${raceTime(test.submittedAt - session.createdAt)}`}
+          </span>
+          <span className="text-muted">Compare with your classmates: same law, same constants.</span>
+        </p>
+      )}
 
       <div className="mt-8 grid gap-6 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <Card className="flex flex-col justify-between">
@@ -203,6 +217,15 @@ export function ReportClient() {
           Try another world
         </Link>
       </div>
+      {session.mode !== "judge" && <ShareChallenge worldId={session.worldId} seed={session.seed} className="mt-6" />}
     </div>
   );
+}
+
+/** "4 min 05 s" from milliseconds. */
+function raceTime(ms: number): string {
+  const total = Math.max(0, Math.round(ms / 1000));
+  const min = Math.floor(total / 60);
+  const sec = total % 60;
+  return min > 0 ? `${min} min ${String(sec).padStart(2, "0")} s` : `${sec} s`;
 }
