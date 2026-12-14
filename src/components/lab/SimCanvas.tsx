@@ -32,7 +32,19 @@ function sampleAt(frames: Frame[], t: number): number {
 
 const HEIGHT = 280;
 
-export function SimCanvas({ worldId, setup, playback, label }: { worldId: WorldId; setup: Setup; playback: Playback | null; label: string }) {
+export function SimCanvas({
+  worldId,
+  setup,
+  playback,
+  label,
+  height = HEIGHT,
+}: {
+  worldId: WorldId;
+  setup: Setup;
+  playback: Playback | null;
+  label: string;
+  height?: number;
+}) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [width, setWidth] = useState(0);
@@ -77,12 +89,12 @@ export function SimCanvas({ worldId, setup, playback, label }: { worldId: WorldI
     if (!canvas || width === 0) return;
     const dpr = window.devicePixelRatio || 1;
     canvas.width = Math.round(width * dpr);
-    canvas.height = Math.round(HEIGHT * dpr);
+    canvas.height = Math.round(height * dpr);
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    drawWorld(ctx, worldId, width, HEIGHT, theme, drawSetup, drawX);
-  }, [width, theme, worldId, drawSetup, drawX]);
+    drawWorld(ctx, worldId, width, height, theme, drawSetup, drawX);
+  }, [width, height, theme, worldId, drawSetup, drawX]);
 
   const duration = playback?.frames.at(-1)?.t ?? 0;
   const speed = playback ? speedFactor(duration) : 1;
@@ -90,7 +102,7 @@ export function SimCanvas({ worldId, setup, playback, label }: { worldId: WorldI
 
   return (
     <div ref={wrapRef} className="relative">
-      <canvas ref={canvasRef} role="img" aria-label={label} style={{ width: "100%", height: HEIGHT }} className="block rounded-xl" />
+      <canvas ref={canvasRef} role="img" aria-label={label} style={{ width: "100%", height }} className="block rounded-xl" />
       {playback && (
         <span className="absolute bottom-3 right-3 rounded-full border border-border bg-surface/90 px-2.5 py-1 text-xs font-medium tabular-nums text-muted">
           {playing ? "Playing · " : ""}
