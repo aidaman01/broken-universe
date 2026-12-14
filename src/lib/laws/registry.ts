@@ -3,7 +3,7 @@
  * It is imported by the browser simulation and the final test, never by the coach or hypothesis API routes.
  */
 import type { Rng } from "@/lib/rng";
-import { COLOURS } from "@/lib/sim/controls";
+import { COLOURS, DEG } from "@/lib/sim/controls";
 import { G0, type ActiveLaw, type Law, type LawId, type LawParams, type WorldId } from "@/lib/sim/types";
 
 const num = (params: LawParams, key: string): number => {
@@ -77,7 +77,52 @@ export const P2: Law = {
   gravity: ({ setup }) => G0 / setup.length,
 };
 
-export const LAWS: readonly Law[] = [D1, D2, D3, P1, P2];
+export const P3: Law = {
+  id: "P3",
+  worldId: "pendulum",
+  summary: "Bigger swings are faster: g_eff = g0 · (1 + a · θ0)",
+  relevantControl: "releaseAngle",
+  decoys: ["mass", "colour"],
+  sampleParams: (rng: Rng) => ({ a: rng.uniform(0.9, 1.5) }),
+  revealText: (p) => `Bigger swings are faster: g = 9.8 × (1 + ${fmt(num(p, "a"), 2)} × release angle in radians).`,
+  gravity: ({ setup, params }) => G0 * (1 + num(params, "a") * setup.releaseAngle * DEG),
+};
+
+export const R1: Law = {
+  id: "R1",
+  worldId: "ramp",
+  summary: "One colour has almost no friction: μ = 0.05 for it, 0.3 for the others",
+  relevantControl: "colour",
+  decoys: ["mass", "size"],
+  specialParam: "colour",
+  sampleParams: (rng: Rng) => ({ colour: rng.pick(COLOURS) }),
+  revealText: (p) => `${capitalise(str(p, "colour"))} blocks have almost no friction.`,
+  friction: ({ setup, params }) => (setup.colour === str(params, "colour") ? 0.05 : 0.3),
+};
+
+export const R2: Law = {
+  id: "R2",
+  worldId: "ramp",
+  summary: "Friction grows with speed: μ = 0.1 + k · v",
+  relevantControl: "rampAngle",
+  decoys: ["mass", "colour", "size"],
+  sampleParams: (rng: Rng) => ({ k: rng.uniform(0.03, 0.08) }),
+  revealText: (p) => `Friction grows with speed: μ = 0.1 + ${fmt(num(p, "k"), 2)} × speed.`,
+  friction: ({ v, params }) => 0.1 + num(params, "k") * Math.max(v, 0),
+};
+
+export const R3: Law = {
+  id: "R3",
+  worldId: "ramp",
+  summary: "Heavier blocks have more friction: μ = 0.15 · √m",
+  relevantControl: "mass",
+  decoys: ["colour", "size"],
+  sampleParams: () => ({}),
+  revealText: () => "Heavier blocks have more friction: μ = 0.15 × √mass.",
+  friction: ({ setup }) => 0.15 * Math.sqrt(setup.mass),
+};
+
+export const LAWS: readonly Law[] = [D1, D2, D3, P1, P2, P3, R1, R2, R3];
 
 export function getLaw(id: LawId): Law {
   const law = LAWS.find((l) => l.id === id);

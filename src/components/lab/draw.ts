@@ -192,14 +192,17 @@ function drawRamp(ctx: CanvasRenderingContext2D, w: number, h: number, theme: Th
   ctx.lineTo(endX, baseY);
   ctx.stroke();
   ctx.setLineDash([]);
-  label(ctx, theme, `${setup.rampAngle}°`, topX + 18, baseY - 12);
+  label(ctx, theme, `angle ${setup.rampAngle}°`, endX - 8, baseY + 12, "right");
   label(ctx, theme, "2 m", endX, baseY - 38, "center");
 
   // block, sitting on the slope
   const size = setup.size === "large" ? 24 : 16;
-  const along = Math.min(Math.max(s, 0), slideLength) * scale;
-  const px = topX + Math.cos(theta) * along;
-  const py = topY + Math.sin(theta) * along;
+  // The block's front edge moves from one block-length down the slope to the 2 m finish line.
+  const slopePx = slideLength * scale;
+  const progress = Math.min(Math.max(s, 0), slideLength) / slideLength;
+  const front = size + progress * (slopePx - size);
+  const px = topX + Math.cos(theta) * front;
+  const py = topY + Math.sin(theta) * front;
   ctx.save();
   ctx.translate(px, py);
   ctx.rotate(theta);
@@ -207,7 +210,7 @@ function drawRamp(ctx: CanvasRenderingContext2D, w: number, h: number, theme: Th
   ctx.strokeStyle = theme.dark ? "rgba(255,255,255,0.35)" : "rgba(0,0,0,0.18)";
   ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.roundRect(0, -size, size, size, 3);
+  ctx.roundRect(-size, -size, size, size, 3);
   ctx.fill();
   ctx.stroke();
   ctx.restore();

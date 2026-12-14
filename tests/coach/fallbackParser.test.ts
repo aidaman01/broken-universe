@@ -5,6 +5,7 @@ import { getWorld } from "@/lib/sim/worlds";
 
 const drop = getWorld("drop-tower");
 const pend = getWorld("pendulum");
+const ramp = getWorld("ramp");
 
 describe("fallback parser", () => {
   it("reads 'heavier balls fall faster' as mass, fall time, negative", () => {
@@ -21,6 +22,18 @@ describe("fallback parser", () => {
     ["More mass means less time", "mass", "negative"],
   ])("drop tower: %s", (text, variable, relation) => {
     expect(fallbackParse(text, drop)).toMatchObject({ variable, outcome: "fallTime", relation, testable: true });
+  });
+
+  it.each([
+    ["Steeper ramps are faster", "rampAngle", "negative"],
+    ["Heavier blocks slide slower", "mass", "positive"],
+    ["The steeper the slope, the less time it takes", "rampAngle", "negative"],
+  ])("ramp: %s", (text, variable, relation) => {
+    expect(fallbackParse(text, ramp)).toMatchObject({ variable, outcome: "slideTime", relation, testable: true });
+  });
+
+  it("ramp: a colour claim compares that colour with the others", () => {
+    expect(fallbackParse("Green blocks slide faster", ramp)).toMatchObject({ variable: "colour", outcome: "slideTime", relation: "differs", value: "green" });
   });
 
   it.each([

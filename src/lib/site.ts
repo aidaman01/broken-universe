@@ -12,7 +12,7 @@ export const SITE = {
 } as const;
 
 export type WorldCard = {
-  id: "drop-tower" | "pendulum";
+  id: "drop-tower" | "pendulum" | "ramp";
   name: string;
   teaser: string;
   controls: readonly string[];
@@ -30,6 +30,12 @@ export const WORLD_CARDS: readonly WorldCard[] = [
     name: "Pendulum",
     teaser: "Something about swinging is different here.",
     controls: ["Mass", "Length", "Release angle", "Colour"],
+  },
+  {
+    id: "ramp",
+    name: "Ramp",
+    teaser: "Something about sliding is different here.",
+    controls: ["Mass", "Ramp angle", "Colour", "Size"],
   },
 ];
 

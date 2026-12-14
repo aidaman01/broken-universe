@@ -1,11 +1,12 @@
 import type { World, WorldId } from "../types";
 import { dropTower } from "./dropTower";
 import { pendulum } from "./pendulum";
+import { ramp } from "./ramp";
 
-/** Worlds that are playable. Ramp joins in M8. */
 export const WORLDS: Partial<Record<WorldId, World>> = {
   "drop-tower": dropTower,
   pendulum,
+  ramp,
 };
 
 export function getWorld(id: WorldId): World {

@@ -56,7 +56,7 @@ export default function HomePage() {
             Choose a world
           </h2>
           <p className="mt-2 text-muted">Each visit hides a new broken law with new constants.</p>
-          <ul className="mt-8 grid gap-5 sm:grid-cols-2">
+          <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {WORLD_CARDS.map((world) => (
               <li key={world.id}>
                 <Link

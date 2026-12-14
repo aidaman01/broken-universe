@@ -104,7 +104,7 @@ export function SimCanvas({
     <div ref={wrapRef} className="relative">
       <canvas ref={canvasRef} role="img" aria-label={label} style={{ width: "100%", height }} className="block rounded-xl" />
       {playback && (
-        <span className="absolute bottom-3 right-3 rounded-full border border-border bg-surface/90 px-2.5 py-1 text-xs font-medium tabular-nums text-muted">
+        <span className="absolute top-3 right-3 rounded-full border border-border bg-surface/90 px-2.5 py-1 text-xs font-medium tabular-nums text-muted">
           {playing ? "Playing · " : ""}
           {speed > 1 ? `×${speed} speed` : "Real time"}
         </span>

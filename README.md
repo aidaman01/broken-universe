@@ -2,7 +2,7 @@
 
 **One law of physics is broken. Find it.**
 
-Broken Universe is a 2D physics lab for students aged 16–18. Each session, one law of physics is secretly changed: gravity might weaken with height, heavy balls might fall faster, a pendulum's period might stop following √L. Students run experiments, log results, write a claim, and then prove they found the law by predicting three setups they have never run. An AI lab coach watches *how* they investigate and asks one short question when it spots a gap in their method. It never hints at the answer.
+Broken Universe is a 2D physics lab for students aged 16–18. Each session, one law of physics is secretly changed: gravity might weaken with height, heavy balls might fall faster, a pendulum's period might stop following √L, or one colour of block might lose its friction. Students run experiments, log results, write a claim, and then prove they found the law by predicting three setups they have never run. An AI lab coach watches *how* they investigate and asks one short question when it spots a gap in their method. It never hints at the answer.
 
 Live: **https://broken-universe.vercel.app**
 
@@ -46,14 +46,15 @@ flowchart LR
   H --> D
 ```
 
-The hidden law is only used by the in-browser simulation and the final-test generator. **The two AI routes never receive the law id or its constants.** Their Zod input schemas are `.strict()` and have no such field, so a request containing `lawId` is rejected with 400. A test (`tests/api/importGraph.test.ts`) also walks each route's import graph and fails if the law registry is reachable.
+The hidden law is only used by the in-browser simulation and the final-test generator. **The coach and hypothesis routes never receive the law id or its constants.** Their Zod input schemas are `.strict()` and have no such field, so a request containing `lawId` is rejected with 400. A test (`tests/api/importGraph.test.ts`) also walks each route's import graph and fails if the law registry is reachable.
 
 ### Worlds and laws
 
 | World | Output | Laws (one picked at random per session, constants random) |
 | --- | --- | --- |
 | Drop Tower | fall time | D1 gravity weakens with height · D2 heavier balls feel stronger gravity · D3 one colour feels stronger gravity |
-| Pendulum | period | P1 period scales as L^p, not √L · P2 heavier bobs swing faster |
+| Pendulum | period | P1 heavier pendulums swing faster · P2 period grows in proportion to length, not its square root · P3 bigger swings are faster |
+| Ramp | slide time (2 m) | R1 one colour has almost no friction · R2 friction grows with speed · R3 heavier blocks have more friction |
 
 Each law has *decoy* controls that make less than 1% difference, and a test checks this for every law across 50 seeds. The simulation is a fixed-step RK4 integrator (dt = 1/240 s) with interpolated events, and measurements carry 1% Gaussian noise.
 
@@ -77,7 +78,7 @@ The first allowed match speaks. Cooldowns stop the coach from nagging: at most o
 | --- | --- | --- | --- |
 | Coach card | Re-words a detector's templated question in a friendlier, specific way | Detector id, the world's control and output names, up to 8 relevant log rows, the claim text | The template question (2–3 per detector) |
 | Claim box | Turns the student's sentence into `{variable, outcome, relation, testable}` | The sentence and the world's control/output names | A rule-based parser (synonyms and direction words) |
-| Report (optional) | Says whether the student's statement of the law matches it | Law id and the statement, *after* the test is over | No grade shown |
+| Report | Says whether the student's statement of the law matches it (`/api/grade-statement`) | Law id and the statement, only *after* the test is scored and the law revealed | No grade shown |
 
 The AI is **not** used to choose the law, run the physics, decide when the coach speaks, generate the final test or score it. Every AI answer passes a safety filter before a student sees it: at most 30 words, must be a question, no claim phrases like "the law is", numbers only if they are logged run numbers, no emoji. Anything that fails falls back to the template.
 
@@ -103,7 +104,7 @@ npm run typecheck
 
 The suite covers:
 
-- **Physics:** fall time matches √(2h/g) within 1%, and the small-angle pendulum period matches 2π√(L/g).
+- **Physics:** fall time matches √(2h/g), the small-angle pendulum period matches 2π√(L/g), and ramp slide time matches √(2·2 m / a), each within 1%.
 - **Laws, for every law across 50 seeds:**
   - decoys change the output by less than 1%;
   - the final-test generator finds 3 valid setups, at least 2 of them 25% away from normal physics;
@@ -153,9 +154,9 @@ Teacher quote: [ ]
 ## Limitations
 
 - **The law is chosen in the browser**, so a determined student can find it in the developer tools or localStorage. This is a learning tool, not an exam.
-- Two worlds and five laws so far. Each session's law is random, but a student who plays many times will start to recognise the families.
+- Three worlds and nine laws. Each session's law and constants are random, but a student who plays many times will start to recognise the families.
 - The skill scores are simple heuristics computed from the log, not a validated assessment.
-- No accounts and no database: a session lives in one browser's localStorage. The teacher view uses sample data.
+- No accounts and no database: a session lives in one browser's localStorage. The teacher view (`/teacher`) shows invented sample data for 24 students, clearly badged, to show what a teacher would see.
 
 ## Project layout
 
@@ -166,7 +167,8 @@ src/lib/coach/      detectors, selection, templates, safety filter, fallback par
 src/lib/session/    session state, pure reducer, judge mode
 src/lib/finalTest.ts, scoring.ts
 src/lib/ai/         Gemini wrapper and prompts (server-only)
-src/app/api/        coach and hypothesis routes
+src/app/api/        coach, hypothesis and grade-statement routes
+src/data/           sample class for the teacher view
 src/components/lab/ the lab UI
 tests/              Vitest suites
 ```
