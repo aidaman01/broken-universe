@@ -15,6 +15,18 @@ export function WorldArt({ id, className }: { id: WorldCard["id"]; className?: s
       </svg>
     );
   }
+  if (id === "ramp") {
+    return (
+      <svg viewBox="0 0 120 90" className={className} aria-hidden="true" focusable="false">
+        <line x1="10" y1="82" x2="110" y2="82" stroke="currentColor" strokeOpacity="0.35" strokeWidth="2" />
+        <path d="M18 82 L18 26 L104 82 Z" fill="currentColor" fillOpacity="0.08" stroke="currentColor" strokeOpacity="0.55" strokeWidth="2" strokeLinejoin="round" />
+        <g transform="translate(46 44) rotate(33)">
+          <rect x="-8" y="-14" width="16" height="14" rx="2" fill="currentColor" />
+        </g>
+        <line x1="20" y1="18" x2="58" y2="43" stroke="currentColor" strokeOpacity="0.25" strokeWidth="1.5" strokeDasharray="3 4" />
+      </svg>
+    );
+  }
   return (
     <svg viewBox="0 0 120 90" className={className} aria-hidden="true" focusable="false">
       <line x1="30" y1="10" x2="90" y2="10" stroke="currentColor" strokeOpacity="0.55" strokeWidth="2" />

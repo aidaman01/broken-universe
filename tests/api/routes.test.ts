@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { POST as coachPOST } from "@/app/api/coach/route";
+import { POST as gradePOST } from "@/app/api/grade-statement/route";
 import { POST as hypothesisPOST } from "@/app/api/hypothesis/route";
 import { MAX_BODY_BYTES, RATE_LIMIT, resetRateLimits } from "@/lib/api/guard";
 import { CoachInputSchema, HypothesisInputSchema } from "@/lib/api/schemas";
@@ -60,6 +61,19 @@ describe("invariant 5: works with no API key", () => {
     const res = await hypothesisPOST(post(hypothesisBody));
     expect(res.status).toBe(200);
     expect(await res.json()).toMatchObject({ source: "rules", parsed: { variable: "mass", outcome: "fallTime", relation: "negative", testable: true } });
+  });
+});
+
+describe("statement grading (after the test)", () => {
+  it("returns no grade without a key", async () => {
+    const res = await gradePOST(post({ lawId: "D1", statement: "Gravity is weaker higher up" }));
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ source: "none" });
+  });
+
+  it("rejects unknown laws and extra fields", async () => {
+    expect((await gradePOST(post({ lawId: "Z9", statement: "x" }))).status).toBe(400);
+    expect((await gradePOST(post({ lawId: "D1", statement: "x", params: { L: 20 } }))).status).toBe(400);
   });
 });
 

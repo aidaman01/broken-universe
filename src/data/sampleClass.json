@@ -1,0 +1,221 @@
+{
+  "note": "Invented sample data for the teacher view demo. Not real students.",
+  "students": [
+    {
+      "id": "S01",
+      "label": "Student 01",
+      "controlled": 0.11,
+      "repeated": 0.0,
+      "range": 0.42,
+      "evidence": 1.0,
+      "finalTestCorrect": 0
+    },
+    {
+      "id": "S02",
+      "label": "Student 02",
+      "controlled": 0.67,
+      "repeated": 0.0,
+      "range": 0.7,
+      "evidence": null,
+      "finalTestCorrect": 2
+    },
+    {
+      "id": "S03",
+      "label": "Student 03",
+      "controlled": 0.65,
+      "repeated": 1.0,
+      "range": 0.8,
+      "evidence": null,
+      "finalTestCorrect": 1
+    },
+    {
+      "id": "S04",
+      "label": "Student 04",
+      "controlled": 0.8,
+      "repeated": 0.0,
+      "range": 0.7,
+      "evidence": null,
+      "finalTestCorrect": 3
+    },
+    {
+      "id": "S05",
+      "label": "Student 05",
+      "controlled": 1,
+      "repeated": 0.0,
+      "range": 0.34,
+      "evidence": 1.0,
+      "finalTestCorrect": 2
+    },
+    {
+      "id": "S06",
+      "label": "Student 06",
+      "controlled": 0.5,
+      "repeated": 0.0,
+      "range": 0.53,
+      "evidence": 0.0,
+      "finalTestCorrect": 1
+    },
+    {
+      "id": "S07",
+      "label": "Student 07",
+      "controlled": 0.34,
+      "repeated": 0.0,
+      "range": 0.59,
+      "evidence": 1.0,
+      "finalTestCorrect": 1
+    },
+    {
+      "id": "S08",
+      "label": "Student 08",
+      "controlled": 0.64,
+      "repeated": 0.0,
+      "range": 0.72,
+      "evidence": 0.0,
+      "finalTestCorrect": 2
+    },
+    {
+      "id": "S09",
+      "label": "Student 09",
+      "controlled": 0.53,
+      "repeated": 0.5,
+      "range": 0.58,
+      "evidence": 1.0,
+      "finalTestCorrect": 1
+    },
+    {
+      "id": "S10",
+      "label": "Student 10",
+      "controlled": 0,
+      "repeated": 0.0,
+      "range": 0.28,
+      "evidence": 0.0,
+      "finalTestCorrect": 1
+    },
+    {
+      "id": "S11",
+      "label": "Student 11",
+      "controlled": 0.51,
+      "repeated": 0.0,
+      "range": 0.69,
+      "evidence": null,
+      "finalTestCorrect": 1
+    },
+    {
+      "id": "S12",
+      "label": "Student 12",
+      "controlled": 0.65,
+      "repeated": 0.5,
+      "range": 0.72,
+      "evidence": 0.0,
+      "finalTestCorrect": 2
+    },
+    {
+      "id": "S13",
+      "label": "Student 13",
+      "controlled": 0.49,
+      "repeated": 1.0,
+      "range": 0.66,
+      "evidence": 0.0,
+      "finalTestCorrect": 1
+    },
+    {
+      "id": "S14",
+      "label": "Student 14",
+      "controlled": 0.61,
+      "repeated": 0.0,
+      "range": 0.58,
+      "evidence": 0.0,
+      "finalTestCorrect": 3
+    },
+    {
+      "id": "S15",
+      "label": "Student 15",
+      "controlled": 0.5,
+      "repeated": 0.0,
+      "range": 0.64,
+      "evidence": 0.0,
+      "finalTestCorrect": 3
+    },
+    {
+      "id": "S16",
+      "label": "Student 16",
+      "controlled": 0.92,
+      "repeated": 0.0,
+      "range": 0.43,
+      "evidence": null,
+      "finalTestCorrect": 3
+    },
+    {
+      "id": "S17",
+      "label": "Student 17",
+      "controlled": 0.78,
+      "repeated": 0.5,
+      "range": 0.75,
+      "evidence": 1.0,
+      "finalTestCorrect": 3
+    },
+    {
+      "id": "S18",
+      "label": "Student 18",
+      "controlled": 0.38,
+      "repeated": 1.0,
+      "range": 0.73,
+      "evidence": null,
+      "finalTestCorrect": 2
+    },
+    {
+      "id": "S19",
+      "label": "Student 19",
+      "controlled": 0.29,
+      "repeated": 0.0,
+      "range": 0.32,
+      "evidence": null,
+      "finalTestCorrect": 2
+    },
+    {
+      "id": "S20",
+      "label": "Student 20",
+      "controlled": 0.62,
+      "repeated": 1.0,
+      "range": 0.59,
+      "evidence": null,
+      "finalTestCorrect": 3
+    },
+    {
+      "id": "S21",
+      "label": "Student 21",
+      "controlled": 0.67,
+      "repeated": 1.0,
+      "range": 0.81,
+      "evidence": 1.0,
+      "finalTestCorrect": 3
+    },
+    {
+      "id": "S22",
+      "label": "Student 22",
+      "controlled": 0.5,
+      "repeated": 1.0,
+      "range": 0.46,
+      "evidence": null,
+      "finalTestCorrect": 1
+    },
+    {
+      "id": "S23",
+      "label": "Student 23",
+      "controlled": 0.83,
+      "repeated": 0.0,
+      "range": 0.9,
+      "evidence": 1.0,
+      "finalTestCorrect": 3
+    },
+    {
+      "id": "S24",
+      "label": "Student 24",
+      "controlled": 0.87,
+      "repeated": 1.0,
+      "range": 0.71,
+      "evidence": null,
+      "finalTestCorrect": 3
+    }
+  ]
+}

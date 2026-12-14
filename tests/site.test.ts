@@ -8,13 +8,14 @@ describe("site copy", () => {
     );
   });
 
-  it("lists the P0 worlds and a 3-step how-it-works", () => {
-    expect(WORLD_CARDS.map((w) => w.id)).toEqual(["drop-tower", "pendulum"]);
+  it("lists the three worlds and a 3-step how-it-works", () => {
+    expect(WORLD_CARDS.map((w) => w.id)).toEqual(["drop-tower", "pendulum", "ramp"]);
     expect(HOW_IT_WORKS.map((s) => s.title)).toEqual(["Experiment", "Get coached", "Prove it"]);
   });
 
   it("recognises world ids", () => {
     expect(isWorldId("drop-tower")).toBe(true);
-    expect(isWorldId("ramp")).toBe(false);
+    expect(isWorldId("ramp")).toBe(true);
+    expect(isWorldId("moon")).toBe(false);
   });
 });
