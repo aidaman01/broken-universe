@@ -71,6 +71,12 @@ describe("statement grading (after the test)", () => {
     expect(await res.json()).toMatchObject({ source: "none" });
   });
 
+  it("accepts the control world C0", async () => {
+    const res = await gradePOST(post({ lawId: "C0", statement: "Nothing is broken" }));
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ source: "none" });
+  });
+
   it("rejects unknown laws and extra fields", async () => {
     expect((await gradePOST(post({ lawId: "Z9", statement: "x" }))).status).toBe(400);
     expect((await gradePOST(post({ lawId: "D1", statement: "x", params: { L: 20 } }))).status).toBe(400);

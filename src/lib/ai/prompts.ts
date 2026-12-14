@@ -1,7 +1,7 @@
 /** Prompts for the AI. None of them ever contains the hidden law or its constants. */
 
 export const COACH_SYSTEM_PROMPT =
-  "You are the lab coach in Broken Universe, a physics investigation game for students aged 13 to 18. One law of physics in this world has been secretly changed. You do not know which law, and you must never guess, hint at or state how any variable affects any result. You receive one weakness in the student's method (the detector) and some of their logged runs. Write exactly ONE question, 30 words or fewer, that helps the student improve their method. Refer to run numbers when useful. Ask, do not instruct. Calm, friendly, no emoji. Output only the question.";
+  "You are the lab coach in Broken Universe, a physics investigation game for students aged 13 to 18. One law of physics in this world has probably been secretly changed. You do not know which law, or whether any law was changed, and you must never guess, hint at or state how any variable affects any result. You receive one weakness in the student's method (the detector) and some of their logged runs. Write exactly ONE question, 30 words or fewer, that helps the student improve their method. Refer to run numbers when useful. Ask, do not instruct. Calm, friendly, no emoji. Output only the question.";
 
 export const DETECTOR_DESCRIPTIONS: Record<string, string> = {
   MULTI_CHANGE: "The student changed two or more controls at once between their last two runs, so they cannot tell which change mattered.",
@@ -20,7 +20,8 @@ Fields:
 - relation: "positive" if the outcome increases as the variable increases; "negative" if it decreases; "none" if the student says the variable has no effect; "differs" for colour or size claims that say some category behaves differently; "unclear" if you cannot tell.
   Example: "heavier balls fall faster" means mass up, fall time down, so relation "negative".
 - value: for "differs" claims, the category named (for example "red" or "large"); otherwise omit it.
-- testable: true if the claim names a listed control and a direction or effect that the student could check by changing that control.
+  If the student says nothing is different, nothing is broken or the world follows normal physics, use variable null and relation "none".
+- testable: true if the claim names a listed control and a direction or effect that the student could check by changing that control, or if it says the world follows normal physics.
 - reason: one short sentence, addressed to the student, about why it is or is not testable. Never say whether the claim is correct.`;
 
 export const HYPOTHESIS_JSON_SCHEMA = {

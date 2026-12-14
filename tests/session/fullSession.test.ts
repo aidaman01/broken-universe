@@ -44,14 +44,20 @@ describe("a full session, start to report (normal mode)", () => {
     });
   }
 
-  it("normal-physics predictions fail the final test", () => {
+  it("normal-physics predictions fail the final test of every broken-law session", () => {
     const world = getWorld("drop-tower");
-    let s = createSession("drop-tower", { seed: 99, now: 0 });
-    s = apply(s, runAt({}), runAt({ height: 20 }), runAt({ height: 30 }), runAt({ height: 40 }), runAt({ height: 50 }));
-    s = apply(s, { type: "submitHypothesis", text: "Higher drops take longer", parsed: fallbackParse("Higher drops take longer", world), source: "rules" });
-    s = apply(s, { type: "startFinalTest" });
-    const predictions = s.finalTest!.setups.map((setup) => primaryValue(world, setup, null));
-    s = apply(s, { type: "submitFinalTest", predictions, statement: "" });
-    expect(s.finalTest!.passed).toBe(false);
+    let checked = 0;
+    for (let seed = 90; seed < 110; seed++) {
+      let s = createSession("drop-tower", { seed, now: 0 });
+      if (s.lawId === "C0") continue; // The control world is the one place normal physics should pass.
+      s = apply(s, runAt({}), runAt({ height: 20 }), runAt({ height: 30 }), runAt({ height: 40 }), runAt({ height: 50 }));
+      s = apply(s, { type: "submitHypothesis", text: "Higher drops take longer", parsed: fallbackParse("Higher drops take longer", world), source: "rules" });
+      s = apply(s, { type: "startFinalTest" });
+      const predictions = s.finalTest!.setups.map((setup) => primaryValue(world, setup, null));
+      s = apply(s, { type: "submitFinalTest", predictions, statement: "" });
+      expect(s.finalTest!.passed).toBe(false);
+      checked++;
+    }
+    expect(checked).toBeGreaterThan(10);
   });
 });

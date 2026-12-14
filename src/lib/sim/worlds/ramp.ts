@@ -17,7 +17,7 @@ function frictionAt(active: ActiveLaw, setup: Setup, t: number, x: number, v: nu
 export const ramp: World = {
   id: "ramp",
   name: "Ramp",
-  briefing: "Welcome to Planet Kepler-7. Something about sliding is different here. Find out what.",
+  briefing: "Welcome to Planet Kepler-7. Something about sliding is probably different here. Find out what, or show that nothing is.",
   controls: ["mass", "rampAngle", "colour", "size"],
   outputs: ["slideTime"],
   primaryOutput: "slideTime",

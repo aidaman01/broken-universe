@@ -3,7 +3,7 @@ import { LAWS, D1, D2, D3, P1, P2, P3, R1, R2, R3, activeLaw, lawsForWorld, pick
 import { createRng, deriveRng } from "@/lib/rng";
 import { CONTROLS, DEFAULT_SETUP, isNumericControl } from "@/lib/sim/controls";
 import { primaryValue, separation } from "@/lib/sim/evaluate";
-import type { ControlId, Law, Setup } from "@/lib/sim/types";
+import type { BrokenLaw as Law, ControlId, Setup } from "@/lib/sim/types";
 import { getWorld } from "@/lib/sim/worlds";
 
 const SEEDS = Array.from({ length: 50 }, (_, i) => 1000 + i * 7919);

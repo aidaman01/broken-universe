@@ -64,6 +64,14 @@ export function ReportClient() {
   const test = session.finalTest;
   const items = test.items!;
   const skills = computeSkills(session);
+  const control = law.id === "C0";
+  const headline = control
+    ? test.passed
+      ? "Nothing was broken, and you showed it"
+      : "Nothing was broken this time"
+    : test.passed
+      ? "You found the broken law"
+      : "The law stayed hidden this time";
 
   const newMystery = () => {
     setSession(createSession(session.worldId));
@@ -75,7 +83,7 @@ export function ReportClient() {
       <p className="text-sm font-medium text-accent">Inquiry report · {world.name}</p>
       <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-          {test.passed ? "You found the broken law" : "The law stayed hidden this time"}
+          {headline}
         </h1>
         <button
           type="button"
@@ -102,7 +110,7 @@ export function ReportClient() {
         </Card>
 
         <Card className="border-accent/40 bg-accent-soft/70">
-          <p className="text-xs font-semibold uppercase tracking-wider text-accent">The broken law</p>
+          <p className="text-xs font-semibold uppercase tracking-wider text-accent">{control ? "Control world" : "The broken law"}</p>
           <p className="mt-2 text-lg font-medium leading-relaxed">{law.revealText(session.lawParams)}</p>
           {test.statement ? (
             <div className="mt-4 border-t border-accent/20 pt-4">

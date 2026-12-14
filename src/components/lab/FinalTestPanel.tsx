@@ -77,7 +77,7 @@ export function FinalTestPanel({ world, setups, onSubmit }: { world: World; setu
 
         <div>
           <label htmlFor={`${id}-statement`} className="block text-sm font-medium">
-            Describe the broken law in your own words
+            Describe what you found in your own words
           </label>
           <textarea
             id={`${id}-statement`}

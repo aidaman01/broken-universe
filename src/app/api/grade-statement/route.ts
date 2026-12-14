@@ -20,10 +20,14 @@ export async function POST(request: Request) {
   const law = getLaw(lawId);
   const prompt = [
     `True law: ${law.summary}.`,
-    `The control that matters: ${CONTROLS[law.relevantControl].label}.`,
-    `Controls that do nothing: ${law.decoys.map((c) => CONTROLS[c].label).join(", ")}.`,
+    law.relevantControl
+      ? `The control that matters: ${CONTROLS[law.relevantControl].label}.`
+      : "Nothing was changed. A statement that says the world follows normal physics, or that nothing is broken, matches.",
+    law.decoys.length > 0 ? `Controls that do nothing: ${law.decoys.map((c) => CONTROLS[c].label).join(", ")}.` : "",
     `Student's statement: "${statement}"`,
-  ].join("\n");
+  ]
+    .filter(Boolean)
+    .join("\n");
 
   try {
     const raw = await generateJson({ system: GRADE_SYSTEM_PROMPT, prompt, schema: GRADE_JSON_SCHEMA, temperature: 0 });

@@ -7,7 +7,8 @@ import { getWorld } from "@/lib/sim/worlds";
 describe("session basics", () => {
   it("creates a session with a random law for the world", () => {
     const s = createSession("drop-tower", { seed: 1234, now: 0 });
-    expect(["D1", "D2", "D3"]).toContain(s.lawId);
+    // A broken Drop Tower law, or now and then the control world C0.
+    expect(["D1", "D2", "D3", "C0"]).toContain(s.lawId);
     expect(s.phase).toBe("experiment");
     expect(s.runs).toEqual([]);
   });

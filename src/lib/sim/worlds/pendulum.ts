@@ -15,7 +15,7 @@ function effectiveGravity(active: ActiveLaw, setup: Setup, s: State): number {
 export const pendulum: World = {
   id: "pendulum",
   name: "Pendulum",
-  briefing: "Welcome to Planet Kepler-7. Something about swinging is different here. Find out what.",
+  briefing: "Welcome to Planet Kepler-7. Something about swinging is probably different here. Find out what, or show that nothing is.",
   controls: ["mass", "length", "releaseAngle", "colour"],
   outputs: ["period"],
   primaryOutput: "period",
