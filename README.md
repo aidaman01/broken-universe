@@ -133,21 +133,15 @@ The suite covers:
   - the final test passes;
   - the report shows all 4 skills.
 
-## Results (classmate pilot)
+## First pilot
 
-*To be filled in after the pilot.* Planned format:
+Two classmates used Broken Universe while revising for a physics exam. They played head-to-head battles on the site, racing each other to find the hidden law. This was an informal first try, not a study, and we did not measure learning gains. A proper before/after pilot with a class is the next step (see *What's next*).
 
-- **Participants:** [N] classmates aged 16–18. This is a pilot, not a study.
-- **Before:** 3 multiple-choice questions on controlling variables, plus one open design question.
-- **Session:** one 10-minute Broken Universe session.
-- **After:** 3 parallel questions, plus the same open design question.
+## What's next
 
-| Measure | Before | After |
-| --- | --- | --- |
-| Multiple-choice correct (of 3, mean) | [ ] | [ ] |
-| Open designs that change only one variable | [ ] / [N] | [ ] / [N] |
-
-Teacher quote: [ ]
+- A before/after pilot with a class: short questions on controlling variables before and after one session.
+- Real teacher accounts, so the teacher view shows a class's own sessions instead of sample data.
+- More worlds (optics, circuits) and laws that change over time.
 
 ## Accessibility and design
 
