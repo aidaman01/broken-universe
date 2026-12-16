@@ -1,5 +1,5 @@
 import "server-only";
-import { GoogleGenAI } from "@google/genai";
+import { GoogleGenAI, ThinkingLevel, type ThinkingConfig } from "@google/genai";
 
 /**
  * The only place that talks to an AI provider. Swap the provider here without touching the routes.
@@ -18,6 +18,16 @@ function getClient(): GoogleGenAI {
   return client;
 }
 
+/**
+ * These are short, simple tasks, and default thinking pushed some calls past the timeout.
+ * Gemini 3 models take a thinking level; 2.x Flash models take a token budget (0 turns it off).
+ */
+export function thinkingFor(model: string): ThinkingConfig | undefined {
+  if (/^gemini-[3-9]/.test(model)) return { thinkingLevel: ThinkingLevel.LOW };
+  if (/^gemini-2\.5-flash/.test(model)) return { thinkingBudget: 0 };
+  return undefined;
+}
+
 type Request = { system: string; prompt: string; timeoutMs?: number; temperature?: number };
 
 async function generate(req: Request, json?: { schema: unknown }): Promise<string> {
@@ -25,13 +35,16 @@ async function generate(req: Request, json?: { schema: unknown }): Promise<strin
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), req.timeoutMs ?? AI_TIMEOUT_MS);
   try {
+    const model = process.env.GEMINI_MODEL!;
+    const thinkingConfig = thinkingFor(model);
     const response = await getClient().models.generateContent({
-      model: process.env.GEMINI_MODEL!,
+      model,
       contents: req.prompt,
       config: {
         systemInstruction: req.system,
         temperature: req.temperature ?? 0.4,
         abortSignal: controller.signal,
+        ...(thinkingConfig ? { thinkingConfig } : {}),
         ...(json ? { responseMimeType: "application/json", responseJsonSchema: json.schema } : {}),
       },
     });
