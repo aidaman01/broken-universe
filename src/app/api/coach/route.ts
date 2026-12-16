@@ -36,7 +36,11 @@ export async function POST(request: Request) {
   try {
     const text = await generateText({ system: COACH_SYSTEM_PROMPT, prompt: buildPrompt(input.data) });
     const safe = checkNudge(text, new Set(input.data.rows.map((r) => r.number)));
-    if (!safe.ok) return json({ source: "fallback", reason: "unsafe" });
+    if (!safe.ok) {
+      // The filter's rule name only (for example "too long" or "number not a run: 4"), never the text.
+      console.warn("coach: AI text rejected,", safe.reason);
+      return json({ source: "fallback", reason: "unsafe" });
+    }
     return json({ source: "ai", text: safe.text });
   } catch (error) {
     console.warn("coach: AI call failed", describeAiError(error));
