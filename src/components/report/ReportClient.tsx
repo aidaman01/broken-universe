@@ -28,7 +28,8 @@ function useStatementGrade(session: Session | null) {
     const s = getSession();
     if (!s?.finalTest?.statement) return;
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 8000);
+    // The route may retry once (up to two 6 s AI calls).
+    const timer = setTimeout(() => controller.abort(), 14000);
     fetch("/api/grade-statement", {
       method: "POST",
       headers: { "content-type": "application/json" },

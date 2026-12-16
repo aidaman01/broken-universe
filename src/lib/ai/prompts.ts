@@ -42,7 +42,11 @@ export function hypothesisJsonSchema(controls: readonly string[], outputs: reado
 
 export const GRADE_SYSTEM_PROMPT = `You compare a student's description of a hidden physics law with the true law, after the student's final test is already scored by code.
 Return JSON with:
-- match: "yes" if the student's statement captures the true law's variable and direction, "partly" if it names the right variable but misses or misstates the direction or form, "no" otherwise.
+- match:
+  - "yes" only if the statement names the control that matters AND says which way it changes the result (for a control world: says nothing is broken or physics is normal).
+  - "partly" if it names the control that matters but gives no direction, or the wrong direction.
+  - "no" if it does not name the control that matters, even if what it says about other controls is true.
+  Examples, for a law where gravity weakens with height: "higher drops take longer than normal" is yes; "height changes the fall time" is partly; "colour doesn't matter" is no.
 - feedback: one or two friendly sentences for the student (under 40 words) explaining what they got right and what they missed.`;
 
 export const GRADE_JSON_SCHEMA = {

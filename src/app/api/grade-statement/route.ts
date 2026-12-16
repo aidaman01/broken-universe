@@ -29,12 +29,17 @@ export async function POST(request: Request) {
     .filter(Boolean)
     .join("\n");
 
-  try {
-    const raw = await generateJson({ system: GRADE_SYSTEM_PROMPT, prompt, schema: GRADE_JSON_SCHEMA, temperature: 0 });
-    const parsed = GradeOutputSchema.safeParse(raw);
-    if (!parsed.success) return none("invalid");
-    return json({ source: "ai", ...parsed.data });
-  } catch {
-    return none("error");
+  // Grading runs once, on the report, so one retry is worth the wait.
+  let reason = "error";
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const raw = await generateJson({ system: GRADE_SYSTEM_PROMPT, prompt, schema: GRADE_JSON_SCHEMA, temperature: 0 });
+      const parsed = GradeOutputSchema.safeParse(raw);
+      if (parsed.success) return json({ source: "ai", ...parsed.data });
+      reason = "invalid";
+    } catch {
+      reason = "error";
+    }
   }
+  return none(reason);
 }
