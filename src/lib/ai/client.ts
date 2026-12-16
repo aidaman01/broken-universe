@@ -56,6 +56,13 @@ async function generate(req: Request, json?: { schema: unknown }): Promise<strin
   }
 }
 
+/** A short, safe description of an AI failure for logs: the error name and HTTP status, never content. */
+export function describeAiError(error: unknown): string {
+  if (!(error instanceof Error)) return "unknown";
+  const status = (error as { status?: unknown }).status;
+  return typeof status === "number" ? `${error.name} ${status}` : error.name;
+}
+
 /** Plain text completion. Throws on any failure or timeout; callers fall back to code. */
 export function generateText(req: Request): Promise<string> {
   return generate(req);

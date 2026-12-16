@@ -3,7 +3,7 @@
  * Input: the claim text and the world's controls and outputs. It never receives the hidden law.
  * Without a key, or if the AI fails or returns something invalid, the rule-based parser answers.
  */
-import { aiConfigured, generateJson } from "@/lib/ai/client";
+import { aiConfigured, describeAiError, generateJson } from "@/lib/ai/client";
 import { hypothesisJsonSchema, HYPOTHESIS_SYSTEM_PROMPT } from "@/lib/ai/prompts";
 import { json, readInput } from "@/lib/api/guard";
 import { HypothesisInputSchema, ParsedHypothesisSchema } from "@/lib/api/schemas";
@@ -46,7 +46,7 @@ export async function POST(request: Request) {
     }
     return json({ source: "ai", parsed: p });
   } catch (error) {
-    console.warn("hypothesis: AI call failed", error instanceof Error ? error.name : "unknown");
+    console.warn("hypothesis: AI call failed", describeAiError(error));
     return rules("ai-error");
   }
 }

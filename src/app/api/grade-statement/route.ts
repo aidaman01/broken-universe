@@ -3,7 +3,7 @@
  * the law with the true law. This is the only AI route that knows the law, and it is called only
  * from the report, once the law has been revealed. With no key, it returns no grade.
  */
-import { aiConfigured, generateJson } from "@/lib/ai/client";
+import { aiConfigured, describeAiError, generateJson } from "@/lib/ai/client";
 import { GRADE_EFFECTS, GRADE_JSON_SCHEMA, GRADE_SYSTEM_PROMPT } from "@/lib/ai/prompts";
 import { json, readInput } from "@/lib/api/guard";
 import { GradeInputSchema, GradeOutputSchema } from "@/lib/api/schemas";
@@ -34,12 +34,13 @@ export async function POST(request: Request) {
   let reason = "error";
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      const raw = await generateJson({ system: GRADE_SYSTEM_PROMPT, prompt, schema: GRADE_JSON_SCHEMA, temperature: 0 });
+      // The report waits in the background, so each attempt gets longer than the in-lab calls.
+      const raw = await generateJson({ system: GRADE_SYSTEM_PROMPT, prompt, schema: GRADE_JSON_SCHEMA, temperature: 0, timeoutMs: 9000 });
       const parsed = GradeOutputSchema.safeParse(raw);
       if (parsed.success) return json({ source: "ai", ...parsed.data });
       reason = "invalid";
     } catch (error) {
-      console.warn("grade: AI call failed", error instanceof Error ? error.name : "unknown");
+      console.warn("grade: AI call failed", describeAiError(error));
       reason = "error";
     }
   }

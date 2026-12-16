@@ -126,3 +126,12 @@ describe("grading effects", () => {
     for (const law of [...LAWS, C0]) expect(GRADE_EFFECTS[law.id].length).toBeGreaterThan(20);
   });
 });
+
+describe("AI error logging", () => {
+  it("logs the error name and status only", async () => {
+    const { describeAiError } = await import("@/lib/ai/client");
+    const e = Object.assign(new Error("secret prompt text"), { name: "ApiError", status: 429 });
+    expect(describeAiError(e)).toBe("ApiError 429");
+    expect(describeAiError("x")).toBe("unknown");
+  });
+});

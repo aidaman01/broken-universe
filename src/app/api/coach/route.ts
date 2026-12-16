@@ -3,7 +3,7 @@
  * Input: the detector id, the world's controls and outputs, up to 8 logged runs and the student's claim.
  * It never receives the hidden law. On any failure the client uses a template.
  */
-import { aiConfigured, generateText } from "@/lib/ai/client";
+import { aiConfigured, describeAiError, generateText } from "@/lib/ai/client";
 import { COACH_SYSTEM_PROMPT, DETECTOR_DESCRIPTIONS } from "@/lib/ai/prompts";
 import { json, readInput } from "@/lib/api/guard";
 import { CoachInputSchema, type CoachInput } from "@/lib/api/schemas";
@@ -38,7 +38,8 @@ export async function POST(request: Request) {
     const safe = checkNudge(text, new Set(input.data.rows.map((r) => r.number)));
     if (!safe.ok) return json({ source: "fallback", reason: "unsafe" });
     return json({ source: "ai", text: safe.text });
-  } catch {
+  } catch (error) {
+    console.warn("coach: AI call failed", describeAiError(error));
     return json({ source: "fallback", reason: "ai-error" });
   }
 }
