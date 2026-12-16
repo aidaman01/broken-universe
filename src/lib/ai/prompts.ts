@@ -1,4 +1,8 @@
-/** Prompts for the AI. None of them ever contains the hidden law or its constants. */
+/**
+ * Prompts for the AI. The coach and hypothesis prompts never contain the hidden law or its constants.
+ * Only the grading prompt and GRADE_EFFECTS describe laws, and they are used only after the reveal.
+ */
+import type { LawId } from "@/lib/sim/types";
 
 export const COACH_SYSTEM_PROMPT =
   "You are the lab coach in Broken Universe, a physics investigation game for students aged 13 to 18. One law of physics in this world has probably been secretly changed. You do not know which law, or whether any law was changed, and you must never guess, hint at or state how any variable affects any result. You receive one weakness in the student's method (the detector) and some of their logged runs. Write exactly ONE question, 30 words or fewer, that helps the student improve their method. Refer to run numbers when useful. Ask, do not instruct. Calm, friendly, no emoji. Output only the question.";
@@ -46,8 +50,26 @@ Return JSON with:
   - "yes" only if the statement names the control that matters AND says which way it changes the result (for a control world: says nothing is broken or physics is normal).
   - "partly" if it names the control that matters but gives no direction, or the wrong direction.
   - "no" if it does not name the control that matters, even if what it says about other controls is true.
+  A statement that describes the effect itself in other words also counts (for example, in terms of speed instead of the control).
   Examples, for a law where gravity weakens with height: "higher drops take longer than normal" is yes; "height changes the fall time" is partly; "colour doesn't matter" is no.
-- feedback: one or two friendly sentences for the student (under 40 words) explaining what they got right and what they missed.`;
+- feedback: one or two friendly sentences for the student (under 40 words) explaining what they got right and what they missed. Only praise what is actually right; if nothing is, say so kindly.`;
+
+/**
+ * Plain-language effect of each law, for the grader only. Said directly so the model does not have
+ * to work out a direction from a formula (it got "heavier swings slower" wrong that way).
+ */
+export const GRADE_EFFECTS: Record<LawId, string> = {
+  D1: "The higher the drop, the weaker gravity gets, so high drops take longer and land slower than normal.",
+  D2: "Heavier balls feel stronger gravity, so heavier balls fall faster.",
+  D3: "Balls of one particular colour feel about twice as strong gravity, so that colour falls faster. Naming any single colour as faster counts.",
+  P1: "Heavier pendulums feel stronger gravity, so heavier pendulums swing faster (shorter period).",
+  P2: "The period grows in direct proportion to length: double the length, double the period. Longer pendulums swing slower, more so than normal.",
+  P3: "Bigger release angles give stronger gravity, so bigger swings are faster (shorter period).",
+  R1: "Blocks of one particular colour have almost no friction, so that colour slides down much faster. Naming any single colour as different counts.",
+  R2: "Friction grows as the block speeds up, so fast slides are slowed more than normal; steep ramps gain less than expected.",
+  R3: "Heavier blocks have more friction, so heavier blocks slide slower.",
+  C0: "Nothing is changed: the world follows normal physics.",
+};
 
 export const GRADE_JSON_SCHEMA = {
   type: "object",

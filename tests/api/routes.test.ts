@@ -118,3 +118,11 @@ describe("thinking config", () => {
     expect(thinkingFor("gemini-2.0-flash")).toBeUndefined();
   });
 });
+
+describe("grading effects", () => {
+  it("has a plain-language effect for every law", async () => {
+    const { GRADE_EFFECTS } = await import("@/lib/ai/prompts");
+    const { LAWS, C0 } = await import("@/lib/laws/registry");
+    for (const law of [...LAWS, C0]) expect(GRADE_EFFECTS[law.id].length).toBeGreaterThan(20);
+  });
+});

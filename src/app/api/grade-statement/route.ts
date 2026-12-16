@@ -4,7 +4,7 @@
  * from the report, once the law has been revealed. With no key, it returns no grade.
  */
 import { aiConfigured, generateJson } from "@/lib/ai/client";
-import { GRADE_JSON_SCHEMA, GRADE_SYSTEM_PROMPT } from "@/lib/ai/prompts";
+import { GRADE_EFFECTS, GRADE_JSON_SCHEMA, GRADE_SYSTEM_PROMPT } from "@/lib/ai/prompts";
 import { json, readInput } from "@/lib/api/guard";
 import { GradeInputSchema, GradeOutputSchema } from "@/lib/api/schemas";
 import { getLaw } from "@/lib/laws/registry";
@@ -20,6 +20,7 @@ export async function POST(request: Request) {
   const law = getLaw(lawId);
   const prompt = [
     `True law: ${law.summary}.`,
+    `What that means: ${GRADE_EFFECTS[lawId]}`,
     law.relevantControl
       ? `The control that matters: ${CONTROLS[law.relevantControl].label}.`
       : "Nothing was changed. A statement that says the world follows normal physics, or that nothing is broken, matches.",
@@ -37,7 +38,8 @@ export async function POST(request: Request) {
       const parsed = GradeOutputSchema.safeParse(raw);
       if (parsed.success) return json({ source: "ai", ...parsed.data });
       reason = "invalid";
-    } catch {
+    } catch (error) {
+      console.warn("grade: AI call failed", error instanceof Error ? error.name : "unknown");
       reason = "error";
     }
   }
