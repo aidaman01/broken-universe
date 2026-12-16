@@ -34,6 +34,7 @@ async function generate(req: Request, json?: { schema: unknown }): Promise<strin
   if (!aiConfigured()) throw new Error("AI not configured");
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), req.timeoutMs ?? AI_TIMEOUT_MS);
+  const started = Date.now();
   try {
     const model = process.env.GEMINI_MODEL!;
     const thinkingConfig = thinkingFor(model);
@@ -48,6 +49,11 @@ async function generate(req: Request, json?: { schema: unknown }): Promise<strin
         ...(json ? { responseMimeType: "application/json", responseJsonSchema: json.schema } : {}),
       },
     });
+    const usage = response.usageMetadata;
+    // Numbers only, never content: latency and token counts help tune the timeout and thinking level.
+    console.info(
+      `ai: ${Date.now() - started} ms, prompt ${usage?.promptTokenCount ?? "?"}, thoughts ${usage?.thoughtsTokenCount ?? 0}, output ${usage?.candidatesTokenCount ?? "?"}`,
+    );
     const text = response.text;
     if (!text) throw new Error("Empty AI response");
     return text;
