@@ -23,9 +23,9 @@ function buildPrompt(input: CoachInput): string {
     `World: ${WORLD_NAMES[input.worldId]}`,
     `Weakness in the student's method (${input.detectorId}): ${DETECTOR_DESCRIPTIONS[input.detectorId]}`,
     input.hypothesisText ? `The student's current claim: "${input.hypothesisText}"` : "The student has not written a claim yet.",
-    "Relevant logged runs:",
-    [header, ...rows].map((r) => r.join(" | ")).join("\n"),
-    "Write the one question now. Only cite run numbers from the table.",
+    ...(rows.length > 0
+      ? ["Relevant logged runs:", [header, ...rows].map((r) => r.join(" | ")).join("\n"), "Write the one question now. Only cite run numbers from the table."]
+      : ["The student has not logged any runs yet.", "Write the one question now. Do not mention any run numbers or other numbers."]),
   ].join("\n\n");
 }
 
