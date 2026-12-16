@@ -52,7 +52,7 @@ Return JSON with:
   - "no" if it does not name the control that matters, even if what it says about other controls is true.
   A statement that describes the effect itself in other words also counts (for example, in terms of speed instead of the control).
   Examples, for a law where gravity weakens with height: "higher drops take longer than normal" is yes; "height changes the fall time" is partly; "colour doesn't matter" is no.
-- feedback: one or two friendly sentences for the student (under 40 words) explaining what they got right and what they missed. Only praise what is actually right; if nothing is, say so kindly.`;
+- feedback: one or two friendly sentences for the student (under 40 words) explaining what they got right and what they missed. Only praise what is actually right; if nothing is, say so kindly. Never say a control matters or "is a factor" when the true law says it does not.`;
 
 /**
  * Plain-language effect of each law, for the grader only. Said directly so the model does not have
