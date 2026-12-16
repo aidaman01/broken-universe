@@ -4,7 +4,7 @@
  * Without a key, or if the AI fails or returns something invalid, the rule-based parser answers.
  */
 import { aiConfigured, generateJson } from "@/lib/ai/client";
-import { HYPOTHESIS_JSON_SCHEMA, HYPOTHESIS_SYSTEM_PROMPT } from "@/lib/ai/prompts";
+import { hypothesisJsonSchema, HYPOTHESIS_SYSTEM_PROMPT } from "@/lib/ai/prompts";
 import { json, readInput } from "@/lib/api/guard";
 import { HypothesisInputSchema, ParsedHypothesisSchema } from "@/lib/api/schemas";
 import { fallbackParse } from "@/lib/coach/fallbackParser";
@@ -16,8 +16,8 @@ export async function POST(request: Request) {
   if (!input.ok) return input.response;
   const { text, worldId, controls, outputs } = input.data;
   const world = getWorld(worldId);
-  const rules = () => json({ source: "rules", parsed: fallbackParse(text, world) });
-  if (!aiConfigured()) return rules();
+  const rules = (reason: string) => json({ source: "rules", reason, parsed: fallbackParse(text, world) });
+  if (!aiConfigured()) return rules("no-ai");
 
   const prompt = [
     `Controls the student can change: ${controls.map((c) => `${c} (${CONTROLS[c].label})`).join(", ")}.`,
@@ -26,15 +26,27 @@ export async function POST(request: Request) {
   ].join("\n");
 
   try {
-    const raw = await generateJson({ system: HYPOTHESIS_SYSTEM_PROMPT, prompt, schema: HYPOTHESIS_JSON_SCHEMA, temperature: 0 });
+    const raw = await generateJson({
+      system: HYPOTHESIS_SYSTEM_PROMPT,
+      prompt,
+      schema: hypothesisJsonSchema(controls, outputs),
+      temperature: 0,
+    });
     const parsed = ParsedHypothesisSchema.safeParse(raw);
-    if (!parsed.success) return rules();
+    if (!parsed.success) {
+      // Field paths and codes only, never the student's words.
+      console.warn("hypothesis: invalid AI output", parsed.error.issues.map((i) => `${i.path.join(".")}:${i.code}`).join(" "));
+      return rules("invalid");
+    }
     const p = parsed.data;
     // Keep the AI inside this world's controls and outputs.
-    if (p.variable && !controls.includes(p.variable)) return rules();
-    if (p.outcome && !outputs.includes(p.outcome)) return rules();
+    if ((p.variable && !controls.includes(p.variable)) || (p.outcome && !outputs.includes(p.outcome))) {
+      console.warn("hypothesis: AI named a control or output outside this world");
+      return rules("off-world");
+    }
     return json({ source: "ai", parsed: p });
-  } catch {
-    return rules();
+  } catch (error) {
+    console.warn("hypothesis: AI call failed", error instanceof Error ? error.name : "unknown");
+    return rules("ai-error");
   }
 }

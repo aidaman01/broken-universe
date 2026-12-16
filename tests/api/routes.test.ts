@@ -99,3 +99,13 @@ describe("free-tier protection", () => {
     expect((await hypothesisPOST(post({ ...hypothesisBody, text: "" }))).status).toBe(400);
   });
 });
+
+describe("hypothesis JSON schema", () => {
+  it("limits variable and outcome to this world's ids or null", async () => {
+    const { hypothesisJsonSchema } = await import("@/lib/ai/prompts");
+    const s = hypothesisJsonSchema(["mass", "height"], ["fallTime"]);
+    expect(s.properties.variable.anyOf[0].enum).toEqual(["mass", "height"]);
+    expect(s.properties.outcome.anyOf[0].enum).toEqual(["fallTime"]);
+    expect(s.properties.variable.anyOf[1]).toEqual({ type: "null" });
+  });
+});

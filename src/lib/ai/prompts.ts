@@ -24,18 +24,21 @@ Fields:
 - testable: true if the claim names a listed control and a direction or effect that the student could check by changing that control, or if it says the world follows normal physics.
 - reason: one short sentence, addressed to the student, about why it is or is not testable. Never say whether the claim is correct.`;
 
-export const HYPOTHESIS_JSON_SCHEMA = {
-  type: "object",
-  properties: {
-    variable: { type: ["string", "null"] },
-    outcome: { type: ["string", "null"] },
-    relation: { type: "string", enum: ["positive", "negative", "none", "differs", "unclear"] },
-    value: { type: "string" },
-    testable: { type: "boolean" },
-    reason: { type: "string" },
-  },
-  required: ["variable", "outcome", "relation", "testable", "reason"],
-} as const;
+/** The JSON schema for one request: variable and outcome may only be this world's exact ids, or null. */
+export function hypothesisJsonSchema(controls: readonly string[], outputs: readonly string[]) {
+  return {
+    type: "object",
+    properties: {
+      variable: { anyOf: [{ type: "string", enum: [...controls] }, { type: "null" }] },
+      outcome: { anyOf: [{ type: "string", enum: [...outputs] }, { type: "null" }] },
+      relation: { type: "string", enum: ["positive", "negative", "none", "differs", "unclear"] },
+      value: { type: "string", maxLength: 20 },
+      testable: { type: "boolean" },
+      reason: { type: "string", maxLength: 300 },
+    },
+    required: ["variable", "outcome", "relation", "testable", "reason"],
+  } as const;
+}
 
 export const GRADE_SYSTEM_PROMPT = `You compare a student's description of a hidden physics law with the true law, after the student's final test is already scored by code.
 Return JSON with:
@@ -46,7 +49,7 @@ export const GRADE_JSON_SCHEMA = {
   type: "object",
   properties: {
     match: { type: "string", enum: ["yes", "partly", "no"] },
-    feedback: { type: "string" },
+    feedback: { type: "string", maxLength: 400 },
   },
   required: ["match", "feedback"],
 } as const;
