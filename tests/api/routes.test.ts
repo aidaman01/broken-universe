@@ -111,9 +111,9 @@ describe("hypothesis JSON schema", () => {
 });
 
 describe("thinking config", () => {
-  it("keeps thinking low on Gemini 3+ and off on 2.5 Flash", async () => {
+  it("keeps thinking minimal on Gemini 3+ and off on 2.5 Flash", async () => {
     const { thinkingFor } = await import("@/lib/ai/client");
-    expect(thinkingFor("gemini-3.5-flash")).toEqual({ thinkingLevel: "LOW" });
+    expect(thinkingFor("gemini-3.5-flash")).toEqual({ thinkingLevel: "MINIMAL" });
     expect(thinkingFor("gemini-2.5-flash")).toEqual({ thinkingBudget: 0 });
     expect(thinkingFor("gemini-2.0-flash")).toBeUndefined();
   });

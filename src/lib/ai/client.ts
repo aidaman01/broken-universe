@@ -20,10 +20,10 @@ function getClient(): GoogleGenAI {
 
 /**
  * These are short, simple tasks, and default thinking pushed some calls past the timeout.
- * Gemini 3 models take a thinking level; 2.x Flash models take a token budget (0 turns it off).
+ * Gemini 3 models take a thinking level (minimal is enough here); 2.x Flash models take a token budget (0 turns it off).
  */
 export function thinkingFor(model: string): ThinkingConfig | undefined {
-  if (/^gemini-[3-9]/.test(model)) return { thinkingLevel: ThinkingLevel.LOW };
+  if (/^gemini-[3-9]/.test(model)) return { thinkingLevel: ThinkingLevel.MINIMAL };
   if (/^gemini-2\.5-flash/.test(model)) return { thinkingBudget: 0 };
   return undefined;
 }
